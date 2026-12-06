@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Rental engine — Starting points</title>
+  <link rel="stylesheet" href="../site/assets/desk.css">
+  <link rel="stylesheet" href="../site/assets/desk-he.css">
+  <link rel="stylesheet" href="board.css">
+  <style>
+    h1 { font-size: clamp(2.5rem, 4.9vw, 4.75rem); }
+    h2 { font-size: clamp(1.375rem, 2vw, 1.75rem); }
+    .palette { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; margin: 0 0 1.25rem; padding: 0; border: 0; font: 500 1rem/1.4 var(--plates); }
+    .palette label { cursor: pointer; display: inline-flex; gap: .45rem; align-items: center; min-height: 44px; }
+    .palette input { margin: 0; }
+    .baseline { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--brass-dark); }
+    .baseline p { margin: .5rem 0 1rem; }
+    .originals { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+    .originals a { display: grid; gap: .4rem; font: 500 .875rem/1.4 var(--plates); }
+    .originals img { width: clamp(100px, 22vw, 180px); }
+    .sample-group-title { margin: 2rem 0 1rem; }
+    #messages .engine-hook { font-size: 11.8cqi; line-height: 1.12; }
+    .research { margin: 1.5rem 0; font: 400 1rem/1.5 var(--plates); }
+    .research summary { cursor: pointer; color: var(--brass-light); }
+    .research p { margin-top: .75rem; }
+  </style>
+</head>
+<body>
+  <header class="mast"><b>El Fortín</b><a href="index.html#set-05">Campaign board</a></header>
+  <main class="engine--brass">
+    <header class="intro" id="main-messages">
+      <div><p class="eyebrow">Rental engine · Starting points</p><h1>Three main messages.</h1></div>
+      <nav aria-label="Board sections"><a href="#questions-title">Closing questions</a> · <a href="#originals">Saved originals</a></nav>
+    </header>
+    <fieldset class="palette" aria-label="Sample palette">
+      <legend class="visually-hidden">Sample palette</legend>
+      <label><input type="radio" name="palette" value="engine--brass" checked> Brass</label>
+      <label><input type="radio" name="palette" value="engine--paper"> Ledger</label>
+    </fieldset>
+    <div class="board" id="messages" aria-label="Main message samples">
+      <article aria-labelledby="sample-scale">
+        <h2 class="concept-title" id="sample-scale"><span>01</span> One deed, ten apartments</h2>
+        <p class="headline-option" lang="he" dir="rtl">אתם קונים דירה אחת.<br>אנחנו מפעילים עשר.</p>
+      </article>
+      <article aria-labelledby="sample-demand">
+        <h2 class="concept-title" id="sample-demand"><span>02</span> Follow the demand</h2>
+        <p class="headline-option" lang="he" dir="rtl">הביקוש קובע<br>איך נשכיר.</p>
+      </article>
+      <article aria-labelledby="sample-developer">
+        <h2 class="concept-title" id="sample-developer"><span>03</span> The developer stays</h2>
+        <p class="headline-option" lang="he" dir="rtl">היזם שמוכר לכם<br>נשאר לנהל.</p>
+      </article>
+    </div>
+    <details class="research">
+      <summary>What competitors say</summary>
+      <p><a href="https://www.nadlanspain.co.il">Nadlan Spain</a> offers direct apartment purchases. <a href="https://www.genesis-fund.co.il">Genesis</a> promises full management, from rental to maintenance. <a href="https://ex-el.co.il">EXEL</a> promotes end-to-end guidance. <a href="https://www.barcelona-dreams.com/real-estate-in-valencia/">Barcelona Dreams</a> leads its Valencia page with where to invest, then lists property services.</p>
+      <p>These are website messages, not ad results. The three headlines test concrete details of our offer; none claims competitors cannot do the same.</p>
+    </details>
+    <h2 class="sample-group-title" id="questions-title">Three closing questions.</h2>
+    <div class="board" id="samples" aria-label="Closing question samples">
+      <article aria-labelledby="sample-income">
+        <h2 class="concept-title" id="sample-income"><span>01</span> The return</h2>
+        <a class="question" lang="he" dir="rtl" href="../site/call-he.html#price">ה־4% מחושבים על כל מה ששילמתי?</a>
+      </article>
+      <article aria-labelledby="sample-fee">
+        <h2 class="concept-title" id="sample-fee"><span>02</span> The fee</h2>
+        <a class="question" lang="he" dir="rtl" href="../site/call-he.html#:~:text=דמי%20הניהול%20כבר%20בתוך%20המינימום">כמה מהשכירות הולך לדמי ניהול?</a>
+      </article>
+      <article aria-labelledby="sample-floor">
+        <h2 class="concept-title" id="sample-floor"><span>03</span> The shortfall</h2>
+        <a class="question" lang="he" dir="rtl" href="../site/call-he.html#floor">אם השכירות לא מגיעה למינימום, מי משלם?</a>
+      </article>
+    </div>
+    <section class="baseline" id="originals" aria-labelledby="originals-title">
+      <h2 id="originals-title">Saved originals</h2>
+      <p>The approved Brass and Ledger cards. Open either at full size.</p>
+      <div class="originals">
+        <a href="engine-brass-v1.png"><img src="engine-brass-v1.png" alt="Approved rental-engine ad in Brass">Brass · v1</a>
+        <a href="engine-ledger-v1.png"><img src="engine-ledger-v1.png" alt="Approved rental-engine ad in Ledger">Ledger · v1</a>
+      </div>
+    </section>
+  </main>
+  <template id="engine-v1">
+    <div class="art engine" lang="he" dir="rtl">
+      <p class="engine-origin">דירה על שמכם בטאבו ליד ולנסיה. ישירות מהיזם הישראלי.</p>
+      <div class="engine-core">
+        <p class="engine-counts">10 דירות. 3 מסלולים.</p>
+        <p class="engine-hook">מנוע השכרה<br>אחד.</p>
+      </div>
+      <div class="engine-close">
+        <p>ל־<bdi dir="ltr">2–3</bdi> משקיעים בלבד · החל מ־<bdi dir="ltr">€256,000</bdi></p>
+        <a class="question" href="../site/call-he.html#price">כמה אירו בשנה כתובים לי בחוזה?</a>
+      </div>
+    </div>
+  </template>
+  <script>
+    const board = document.querySelector('main');
+    const template = document.querySelector('#engine-v1');
+    // Each sample overrides exactly one part of the approved card.
+    for (const sample of board.querySelectorAll('.board > article')) {
+      const card = template.content.cloneNode(true);
+      const headline = sample.querySelector('.headline-option');
+      const question = sample.querySelector('.question');
+      if (headline) {
+        card.querySelector('.engine-hook').replaceChildren(...headline.childNodes);
+        headline.remove();
+      }
+      if (question) card.querySelector('.question').replaceWith(question);
+      sample.append(card);
+    }
+
+    const palettes = document.querySelector('.palette');
+    function showSelectedPalette() {
+      const chosen = palettes.querySelector(':checked').value;
+      for (const option of palettes.querySelectorAll('input')) {
+        board.classList.toggle(option.value, option.value === chosen);
+      }
+    }
+    palettes.addEventListener('change', showSelectedPalette);
+    window.addEventListener('pageshow', showSelectedPalette);
+  </script>
+</body>
+</html>

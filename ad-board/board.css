@@ -1,0 +1,104 @@
+/* The landing page supplies the palette, typefaces and brass plate action. */
+body { max-width: 1540px; margin: auto; padding: 0 var(--gutter) 3rem; }
+.mast, .intro { display: flex; justify-content: space-between; gap: 20px; }
+.mast { align-items: center; padding: 18px 0; border-bottom: 1px solid var(--brass-dark); }
+.mast b { font: 600 1.25rem/1 var(--plates); }
+.mast span, .eyebrow { font: 500 .8125rem/1.45 var(--plates); color: var(--paper-on-walnut); }
+.mast span, .eyebrow { letter-spacing: .08em; text-transform: uppercase; }
+.intro { align-items: end; padding: clamp(24px, 3.4vw, 52px) 0 32px; }
+.intro > p { color: var(--ledger); font-size: 1rem; line-height: 1.55; }
+.eyebrow { margin-bottom: 8px; }
+h1 { line-height: 1.02; letter-spacing: -.02em; }
+h1 span { color: var(--ledger); }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
+article { display: flex; flex-direction: column; min-width: 0; }
+.board h2, .concept-title { padding: 12px 0 15px; border-top: 1px solid var(--brass-dark); }
+.board h2 span, .concept-title span { color: var(--paper-on-walnut); font: 500 .875rem/1 var(--plates); font-variant-numeric: tabular-nums; margin-right: .55em; }
+.ad { flex: 1; background: var(--ledger); color: var(--ink); display: flex; flex-direction: column; }
+.art {
+  aspect-ratio: 4 / 5;
+  padding: 7%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  container-type: inline-size;
+}
+.art p { margin: 0; }
+.kicker, .aside { font: 500 max(15px, 4.7cqi)/1.4 var(--plates); }
+.hook { align-self: center; font: 650 25cqi/1 var(--plates); }
+.offer, .lead-in { font: 400 max(18px, 6.7cqi)/1.27 var(--book); }
+.pause { background: var(--walnut-deep); color: var(--ledger); }
+.pause .hook { color: var(--brass-light); }
+.price { background: var(--ledger); text-align: center; }
+.price__answer { align-self: center; }
+.amount { font: 500 20cqi/1.1 var(--plates); letter-spacing: -.055em; }
+.price .offer { margin-top: 4cqi; }
+.price .aside { color: var(--ink-soft); }
+.terms { background: var(--brass-light); color: var(--walnut-deep); }
+.terms__headline { align-self: center; }
+.terms .hook { font-size: 29cqi; }
+.terms .lead-in { font-size: 8.5cqi; }
+main > section { margin-top: clamp(36px, 6vw, 88px); border-top: 1px solid var(--brass-dark); }
+section > .intro h2 { font-size: clamp(2.5rem, 4.9vw, 4.75rem); line-height: 1.02; letter-spacing: -.02em; }
+.concept-title { font-size: clamp(1.05rem, 1.55vw, 1.375rem); }
+.managed { background: var(--ledger); }
+.language { background: var(--walnut-deep); color: var(--ledger); }
+.managed, .language, .local-market { padding: clamp(18px, 2.2vw, 36px); }
+.benefit-hook { align-self: center; font: 600 13cqi/1.18 var(--plates); }
+.benefit-hook em { display: inline-block; font-style: normal; color: var(--brass-dark); }
+.language .benefit-hook em { color: var(--brass-light); }
+.local-market { text-align: center; background: var(--ledger-deep); }
+.market-number { align-self: center; }
+.market-number .amount { font-size: 31cqi; }
+.market-number .offer { margin-top: 2cqi; }
+.source { color: var(--ink-soft); font: 400 max(13px, 3.65cqi)/1.4 var(--plates); }
+.link-preview { background: var(--ledger-deep); border-top: 1px solid var(--ledger-rule); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--plates); }
+.link-preview strong { font-size: 1rem; font-weight: 600; }
+.link-preview .plate { flex-shrink: 0; padding-inline: 14px; }
+.stop-card { padding: clamp(18px, 1.9vw, 30px); gap: .85rem; color: var(--ink); }
+.stop-card--paper { background: var(--ledger); }
+.stop-card--dark { background: var(--walnut-deep); color: var(--ledger); }
+.stop-card--brass { background: var(--brass-light); }
+.stop-word { font: 900 29cqi/.98 var(--plates); }
+.stop-card--dark .stop-word { color: var(--brass-light); }
+.punch { align-self: center; }
+.main-claim { font: 650 9.5cqi/1.12 var(--plates); text-wrap: pretty; }
+.market-punch { font: 650 26cqi/1 var(--plates); letter-spacing: -.055em; }
+.punch .evidence { font: 400 max(16px, 5.4cqi)/1.28 var(--book); margin-top: .55em; }
+.market-source { display: block; margin-top: .45em; font: 400 max(12px, 3.5cqi)/1.3 var(--plates); }
+.question { display: flex; align-items: center; min-height: 48px; border-top: 2px solid currentColor; padding-block-start: .4em; font: 650 max(18px, 6.7cqi)/1.2 var(--plates); color: inherit; text-decoration-color: currentColor; }
+.fit-hypothesis { max-width: 46ch; }
+.investor-pair { max-width: 65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: auto; }
+.fit-card { padding: clamp(20px, 2.5vw, 40px); gap: 1rem; }
+.fit-card--human { background: var(--walnut-deep); color: var(--ledger); }
+.fit-card--human .fit-hook { color: var(--brass-light); }
+.fit-card--numbers { background: var(--ledger); color: var(--ink); }
+.fit-hook { font: 650 12.5cqi/1.12 var(--plates); }
+.fit-card--numbers .fit-hook { font-size: 19cqi; }
+.engine--paper { --field: var(--ledger); --type: var(--ink); --accent: var(--brass-dark); }
+.engine--brass { --field: var(--brass-light); --type: var(--walnut-deep); --accent: var(--walnut); }
+.engine {
+  padding: clamp(18px, 2.2vw, 32px);
+  gap: 1rem;
+  background: var(--field);
+  color: var(--type);
+  border-block-start: 4px solid var(--accent);
+}
+.engine-origin { font: 500 max(15px, 4.1cqi)/1.35 var(--plates); text-wrap: pretty; }
+.engine-core { align-self: center; }
+.engine-counts { color: var(--accent); font: 600 7.5cqi/1.25 var(--plates); }
+.engine-core .engine-hook { margin-top: .12em; font: 750 17.5cqi/1.02 var(--plates); }
+.engine-close { font: 400 max(14px, 4.2cqi)/1.35 var(--plates); }
+.engine-close .question { margin-top: .55em; color: var(--type); font-size: max(18px, 6cqi); }
+.engine--quiet .engine-hook { font-size: 11.2cqi; line-height: 1.12; }
+.engine-body { margin-top: .55em; font: 400 max(14px, 4.15cqi)/1.35 var(--plates); text-wrap: pretty; }
+@media (max-width: 980px) {
+  .board { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  article { max-width: 490px; }
+}
+@media (max-width: 680px) {
+  body { max-width: 530px; }
+  .intro { flex-direction: column; align-items: start; gap: 12px; }
+  .intro { padding: 23px 0; }
+  .intro > p { font-size: 15px; }
+  .board { grid-template-columns: 1fr; gap: 24px; }
+}
