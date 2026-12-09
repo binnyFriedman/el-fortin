@@ -8,9 +8,54 @@ Two places hold the answers, and they answer different questions.
 | Who enquired, from which campaign? | D1 `site_leads` + the lead email | The lead carries `utm_*` and `gclid` |
 | Which ads should get the budget? | Google Ads UI | The conversion tag reports a stored lead back to bidding |
 
-Nothing is collected until the visitor accepts analytics on the banner. Reject
-still leaves the form and the contact links fully working; it stores no events
-and puts no click IDs on the lead.
+The Hebrew campaign page has two distinct measurements, described below. On
+the other landing pages, first-party visit events require analytics consent.
+Contact links and forms work without any measurement.
+
+## Hebrew Meta pilot — what to read
+
+- **El Fortín’s own numbers:** `he_measure_counts` holds daily totals for page
+  loads, sections seen, scroll milestones, and WhatsApp/calendar/email taps.
+  The Hebrew page uses this limited mode for Israeli connections with a small
+  informational notice. The edge checks the connection country; `/index-he`,
+  Hebrew language, and campaign UTMs alone do not qualify. The counter stores
+  no identifier, referrer, click ID, or individual event. `other` includes
+  direct traffic and unrecognised campaign tags. Outside Israel (or when
+  location is unavailable), first-party visit tracking remains opt-in.
+- **Meta’s numbers:** the [El Fortín website pixel](https://business.facebook.com/events_manager2/list/dataset/1860780188580836/overview)
+  is attached to all six ads in account `934438696326739`. For a new visitor
+  identified by the edge as connecting from Israel, detailed events (`site_events`)
+  and Meta (`PageView`, `ContactIntent`) start with the on-page notice.
+  **סגירה** only dismisses it; it does not grant, deny, or record consent.
+  Previous choices and browser opt-outs take precedence. The Israeli page links
+  to a [static privacy policy](site/privacy-policy-he.html), with no on-site
+  measurement controls. Anonymous totals overlap with detailed events: don't add them.
+  Outside Israel or on a failed lookup, the existing opt-in applies. An old
+  analytics acceptance is not permission for Meta. The custom conversion
+  **El Fortín · Contact link tap** (`1458553759767289`) counts `ContactIntent`
+  on `/index-he`; add that column in Ads Manager to compare ads. No Google Ads
+  tag on this page, no advanced matching, no CRM upload, no `Lead` event.
+- **Business results:** Uriel records actual conversations and held meetings.
+  A tap can open an app without sending a message. The campaign still optimizes
+  for link clicks; the new metric is for reporting, not bidding.
+
+For the pilot, run this against `el-fortin-analytics`:
+
+```sql
+SELECT variant,
+       SUM(CASE WHEN event = 'page_view' THEN count ELSE 0 END) AS page_loads,
+       SUM(CASE WHEN event = 'handoff_opened' AND detail = 'whatsapp' THEN count ELSE 0 END) AS whatsapp_taps,
+       SUM(CASE WHEN event = 'handoff_opened' AND detail = 'calendar' THEN count ELSE 0 END) AS calendar_taps,
+       SUM(CASE WHEN event = 'handoff_opened' AND detail = 'email' THEN count ELSE 0 END) AS email_taps
+FROM he_measure_counts
+WHERE day >= date('now', '-6 days') AND variant != 'other'
+GROUP BY variant ORDER BY page_loads DESC;
+```
+
+These are page loads and taps, **not unique people**. A missing row means no
+observations, not a broken ad. Never add these totals to Meta’s attributed
+events: the same consenting visitor can appear in both. The first-party data
+also includes visitors who did not permit Meta measurement.
 
 ## The one Google Ads conversion
 
@@ -40,6 +85,7 @@ still lets Google model conversions without cookies. Both are described in
 ```sh
 wrangler d1 execute el-fortin-analytics --local  --file schema/0002_site_events.sql
 wrangler d1 execute el-fortin-analytics --remote --file schema/0002_site_events.sql
+wrangler d1 execute el-fortin-analytics --remote --file schema/0004_he_measure_counts.sql
 ```
 
 If `--remote --file` fails with `Authentication error [code: 10000]`, the OAuth
@@ -53,7 +99,12 @@ or in the Cloudflare dashboard under D1 → `el-fortin-analytics` → Console.
 
 `page_id` is the page: `home` is `site/index.html`, `home_nl` is `site/index-nl.html`,
 `home_he` is `site/index-he.html`, `expanded` is `site/expanded.html`,
-`expanded_nl` is `site/expanded-nl.html`, `sheet` is the deal sheet.
+`expanded_nl` is `site/expanded-nl.html`, and `sheet` is the deal sheet.
+The Israel Meta pilot uses only `home_he`. For consented visit records, filter on `utm_campaign = 'ef-meta-he-il'`
+and group by `utm_content` (`return8`, `uriel`, `market44`, `hebrewcall`,
+`beforescroll`, `ownership`). On this page
+`handoff_opened` measures contact intent (WhatsApp, calendar, email); Uriel
+records actual conversations and held meetings separately.
 
 The page experiment compares `home_nl` (arm A) with `expanded_nl` (arm B).
 On the long page the return block is `section_id = 'board'`; on the short page

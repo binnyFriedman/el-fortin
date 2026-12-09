@@ -11,13 +11,17 @@
   var PAGE_ID = PAGE_META.pageId || 'unknown';
   var PAGE_VERSION = PAGE_META.pageVersion || 'v1';
   var LOCALE = PAGE_META.locale || document.documentElement.lang || 'en';
+  /* The Hebrew controller owns consent and loads this collector only for the
+     opt-in fallback. Recheck in case consent changed while the script loaded. */
+  var heAllowed = PAGE_ID === 'home_he' && PAGE_META.legacyAnalyticsAllowed;
+  if (heAllowed && !heAllowed()) return;
 
   /* Ads + contact come only from assets/ef-config.js. Empty Ads turns the tag
      off (non-advertised pages) rather than counting the wrong thing. */
   var SHARED = window.__EF_CONFIG__ || {};
   var ADS = Object.assign(
     { conversionId: '', conversionLabel: '' },
-    SHARED.ads || window.__EF_ADS__ || {}
+    heAllowed ? {} : SHARED.ads || window.__EF_ADS__ || {}
   );
   var CONFIG = Object.assign(
     {
@@ -145,12 +149,14 @@
   }
 
   function wireConsentSettings() {
+    if (heAllowed) return;
     document.querySelectorAll('[data-consent-settings]').forEach(function (button) {
       button.addEventListener('click', renderConsent);
     });
+    if (!readConsent()) renderConsent();
   }
 
-  var analyticsEnabled = readConsent() === 'accepted';
+  var analyticsEnabled = heAllowed ? heAllowed() : readConsent() === 'accepted';
   if (!analyticsEnabled) clearAnalyticsStorage();
 
   var SECTION_IDS = [
@@ -288,7 +294,7 @@
   }
 
   function track(eventName, extra) {
-    if (!analyticsEnabled) return;
+    if (!analyticsEnabled || (heAllowed && !heAllowed())) return;
     try {
       var payload = Object.assign(basePayload(), extra || {}, {
         event: eventName,
@@ -310,6 +316,7 @@
 
   function flush() {
     flushTimer = null;
+    if (heAllowed && !heAllowed()) queue.length = 0;
     if (!queue.length) return;
     var batch = queue.splice(0, queue.length);
     var body = JSON.stringify({ events: batch });
@@ -607,13 +614,11 @@
       wireCtas();
       wireDoors();
       wireConsentSettings();
-      if (!readConsent()) renderConsent();
     });
   } else {
     wireCtas();
     wireDoors();
     wireConsentSettings();
-    if (!readConsent()) renderConsent();
   }
 
   window.EFAnalytics = {

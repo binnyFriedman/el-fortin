@@ -1,5 +1,5 @@
 /**
- * Single runtime source for site contact + Google Ads conversion.
+ * Single runtime source for site contact and advertising measurement IDs.
  * Product / deal numbers stay in /facts.md — do not duplicate them here.
  *
  * Loaded before desk.js and analytics.js on every advertised page.
@@ -22,7 +22,8 @@
     conversionLabel: 'fcvJCObXzKMcEM7smbZD'
   };
 
-  var config = { contact: CONTACT, ads: ADS };
+  // Public browser pixel owned by El Fortín; only the Hebrew page opts into it.
+  var config = { contact: CONTACT, ads: ADS, metaPixelId: '1860780188580836' };
 
   global.__EF_CONFIG__ = config;
   global.__EF_CONTACT__ = CONTACT;
