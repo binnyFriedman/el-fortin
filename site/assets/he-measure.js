@@ -194,12 +194,21 @@
 
   const byId = id => document.getElementById(id);
   const notice = byId('he-notice'), settings = byId('he-settings');
+  const basic = byId('he-basic-notice'), basicCopy = byId('he-basic-copy');
+  const loadingCopy = basicCopy.textContent;
   const first = byId('he-first'), advertising = byId('he-meta');
   let dismissed = false;
   function refreshNotice() {
     const il = policy === 'anonymous', blocked = privacySignal();
     const alreadyChose = il ? choices.detail || choices.meta || choices.legacy === 'rejected' || choices.anonymous === 'rejected' : choices.legacy;
-    notice.hidden = Boolean(dismissed || policy === 'pending' || blocked || alreadyChose);
+    // The static notice can be read and dismissed even without this script.
+    // Displaying it (including via the direct link) never changes permission.
+    const review = location.hash === '#privacy-notice';
+    const informed = blocked || policy === 'pending' || (review && alreadyChose);
+    basicCopy.textContent = blocked ? 'הדפדפן ביקש שלא לעקוב. המדידה באתר ובפייסבוק כבויה.' :
+      review && alreadyChose ? 'העדפות הפרטיות שלכם נשמרו. אפשר לשנות אותן בהגדרות הפרטיות בתחתית העמוד.' : loadingCopy;
+    basic.hidden = Boolean(dismissed || !informed);
+    notice.hidden = Boolean(dismissed || !basic.open || informed || alreadyChose);
     byId('he-il-notice').hidden = !il;
     byId('he-other-notice').hidden = il;
     byId('he-summary').textContent = 'מדידת השימוש באתר ומדידת פרסום ב־Meta הן לבחירתכם בלבד.';
@@ -231,8 +240,16 @@
   }
   document.querySelectorAll('[data-consent-settings]').forEach(button => button.addEventListener('click', openSettings));
   if (location.hash === '#privacy-settings') openSettings();
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#privacy-notice') {
+      dismissed = false;
+      basic.open = true;
+      refreshNotice();
+    } else if (location.hash === '#privacy-settings' && !settings.open) openSettings();
+  });
   byId('he-agree').onclick = () => {
     if (policy !== 'anonymous' || privacySignal() || notice.hidden) return;
+    dismissed = true;
     choose('detail', true);
     choose('meta', true);
     applyChoices();
@@ -248,6 +265,7 @@
   byId('he-meta-no').onclick = () => answerMeta(false);
   byId('he-cancel').onclick = closeSettings;
   byId('he-save').onclick = () => {
+    dismissed = true;
     if (!privacySignal()) {
       if (policy === 'anonymous' && first.checked !== anonymousChoice()) chooseAnonymous(first.checked);
       if (policy === 'anonymous' && !byId('he-detail').disabled) choose('detail', byId('he-detail').checked);
@@ -315,6 +333,7 @@
     earlyHandoffs = [];
   }
   if (privacySignal() && choices.meta === 'accepted') clearMetaCookies();
+  refreshNotice();
   syncPixel();
   const timeout = setTimeout(() => finishPolicy(false), 3000);
   (async () => {

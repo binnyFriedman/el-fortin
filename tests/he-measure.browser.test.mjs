@@ -224,6 +224,28 @@ test('privacy policy settings link opens preferences without agreeing', async t 
   assert.equal(await run(`typeof fbq + ':' + typeof EFAnalytics`), 'undefined:undefined');
 });
 
+test('notice is visible while policy loads, and closing it is not consent', async t => {
+  const { run, until } = await fixture(t);
+  assert.equal(await run(`document.querySelector('#he-basic-notice summary').getClientRects().length`), 1);
+  await run(`document.querySelector('#he-basic-notice summary').click(); resolveGeo(true);`);
+  await until(`posts().some(x=>x.event==='page_view')`);
+  assert.equal(await run(`document.querySelector('#he-notice').hidden`), true);
+  assert.equal(await run(`localStorage.length`), 0);
+  await run(`location.hash = 'privacy-notice'`);
+  await until(`document.querySelector('#he-agree').getClientRects().length > 0`);
+  assert.equal(await run(`typeof fbq`), 'undefined');
+});
+
+test('direct notice link shows saved choices without replacing a refusal', async t => {
+  const { run, until } = await fixture(t, { stored:{[metaKey]:'rejected'}, query:'#privacy-notice' });
+  await run(`resolveGeo(true)`);
+  await until(`document.querySelector('#he-basic-copy').textContent.includes('נשמרו')`);
+  assert.equal(await run(`document.querySelector('#he-basic-notice a').getClientRects().length`), 1);
+  await run(`document.querySelector('#he-basic-notice summary').click()`);
+  assert.equal(await run(`localStorage.getItem('${metaKey}')`), 'rejected');
+  assert.equal(await run(`typeof fbq`), 'undefined');
+});
+
 for (const opts of [{ stored: { [legacyKey]: 'rejected', ef_he_aggregate_consent: 'accepted' } },
                     { signal: 'doNotTrack' }, { signal: 'globalPrivacyControl' }]) {
   test(`IL denial: ${opts.signal || 'legacy rejection'}`, async t => {
@@ -231,6 +253,12 @@ for (const opts of [{ stored: { [legacyKey]: 'rejected', ef_he_aggregate_consent
       ? { [legacyKey]: 'accepted', [metaKey]: 'accepted' } : opts.stored });
     await run(`tap('whatsapp'); resolveGeo(true);`);
     await until(`document.getElementById('he-summary').textContent.length > 0`);
+    if (opts.signal) {
+      assert.equal(await run(`document.querySelector('#he-basic-notice a').getClientRects().length`), 1);
+      assert.equal(await run(`document.querySelector('#he-basic-copy').textContent.includes('כבויה')`), true);
+      await run(`document.querySelector('#he-basic-notice summary').click()`);
+      assert.equal(await run(`document.querySelector('#he-basic-notice').open`), false);
+    }
     await run(`tap('calendar'); settings()`);
     assert.deepEqual(await run('posts()'), []);
     assert.equal(await run(`document.getElementById('he-first').checked`), false);

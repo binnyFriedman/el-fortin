@@ -12,13 +12,15 @@
 .he-privacy button { background: none; border: 0; cursor: pointer; }
 .he-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
 .he-actions button, .he-actions a { padding: .3rem 0; text-decoration: underline; text-underline-offset: .2em; }
-#he-notice {
+#he-basic-notice, #he-notice {
   position: fixed;
-  z-index: 20;
+  z-index: 80;
   inset-inline-end: .75rem;
   bottom: max(.75rem, env(safe-area-inset-bottom));
   width: min(27rem, calc(100% - 1.5rem));
 }
+#he-basic-notice:not([open]) { display: none; }
+#he-basic-notice summary { float: inline-end; margin-inline-start: .8rem; cursor: pointer; text-decoration: underline; }
 #he-other-notice { padding-inline-end: 1.25rem; }
 #he-agree { background: #27322e; color: #fff; padding: .5rem .85rem; text-decoration: none; }
 #he-dismiss { position: absolute; inset-inline-end: .25rem; top: 0; padding: .4rem .65rem; font-size: 1.35rem; }
