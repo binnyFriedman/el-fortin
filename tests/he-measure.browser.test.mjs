@@ -14,7 +14,8 @@ const prod = 'https://invest.elfortincapital.com';
 const campaign = '?utm_source=meta&utm_medium=paid_social&utm_campaign=ef-meta-he-il&utm_content=return8&fbclid=never-copy';
 const metaKey = 'ef_he_meta_consent_v1', legacyKey = 'ef_analytics_consent';
 const aggregateKey = 'ef_he_aggregate_consent', detailKey = 'ef_he_detail_consent';
-const measurementKeys = [legacyKey, aggregateKey, detailKey, metaKey, 'ef_il_pixel_preference'];
+const ilMetaKey = 'ef_il_pixel_preference';
+const measurementKeys = [legacyKey, aggregateKey, detailKey, metaKey, ilMetaKey];
 const site = new URL('../site/', import.meta.url);
 let chrome, profile, nextId = 0;
 const pending = new Map(), pages = new Map();
@@ -130,12 +131,11 @@ async function fixture(t, { origin = prod, query = campaign, stored = {}, signal
   await cmd('Page.enable');
   await cmd('Runtime.enable');
   await cmd('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  const seed = await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `
+    for (const [k,v] of Object.entries(${JSON.stringify(stored)})) localStorage.setItem(k,v);
+  ` });
   await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `
     const audit = window.audit = { fetches: [], pixel: [], deliveredPixel: [], legacy: [], handoffs: 0 };
-    if (!window.name) {
-      for (const [k,v] of Object.entries(${JSON.stringify(stored)})) localStorage.setItem(k,v);
-      window.name = 'seeded';
-    }
     ${signal ? `Object.defineProperty(navigator, '${signal}', { value: ${signal === 'doNotTrack' ? "'1'" : 'true'} });` : ''}
     const nativeFetch = window.fetch;
     window.fetch = async (url, opts = {}) => {
@@ -159,24 +159,41 @@ async function fixture(t, { origin = prod, query = campaign, stored = {}, signal
       e.preventDefault();
     });
     window.tap = ch => document.querySelector('[data-cta-channel="'+ch+'"]').click();
-    window.settings = () => document.querySelector('footer [data-consent-settings]').click();
+    window.visible = selector => [...document.querySelectorAll(selector)].some(el => el.checkVisibility());
+    window.goToHash = hash => new Promise(resolve => {
+      window.addEventListener('hashchange', () => resolve(true), { once:true });
+      location.hash = hash;
+    });
     window.save = () => document.getElementById('he-save').click();
     window.posts = () => audit.fetches.filter(x => x.method === 'POST').map(x => x.body);
     window.measurementChoices = () => Object.fromEntries(${JSON.stringify(measurementKeys)}
       .filter(k => localStorage.getItem(k) !== null).map(k => [k,localStorage.getItem(k)]));
-    window.checkedOptions = () => ['he-first','he-detail','he-meta'].map(id => document.getElementById(id).checked);
+    window.checkedOptions = () => ['he-first','he-meta'].map(id => document.getElementById(id).checked);
   ` });
   await cmd('Page.navigate', { url: origin + '/index-he' + query });
   const ready = `(${!!onWire || !!noScripts} || typeof resolveGeo === 'function') && [...document.scripts].some(s => s.src.includes('/desk.js')) && document.readyState !== 'loading'`;
   await until(ready);
+  // Reloads must read the visitor's latest choices, not reapply the fixture.
+  await cmd('Page.removeScriptToEvaluateOnNewDocument', { identifier: seed.identifier });
   const reload = async (beforeReload = '') => {
     await run(`window.leavingTestDocument = true; ${beforeReload}; location.reload()`);
     await until(`!window.leavingTestDocument && (${ready})`);
   };
-  return { ...page, run, until, reload };
+  const openSettings = async () => {
+    await until(`visible('footer [data-consent-settings]')`);
+    await run(`document.querySelector('footer [data-consent-settings]').click()`);
+    await until(`visible('#he-settings[open]')`);
+  };
+  return { ...page, run, until, reload, openSettings };
 }
 
-test('IL with only a saved aggregate opt-in: anonymous allowlist, fast clicks, visibility, scroll and opt-out', async t => {
+async function assertNoSettings(run) {
+  assert.doesNotMatch(await run(`document.querySelector('footer').innerText`), /הגדרות פרטיות/);
+  assert.equal(await run(`visible('[data-consent-settings], a[href$="#privacy-settings"]')`), false);
+  assert.equal(await run(`!!document.querySelector('#he-settings[open]')`), false);
+}
+
+test('IL with only a saved aggregate opt-in: anonymous allowlist, fast clicks, visibility and scroll', async t => {
   const { run, until, urls } = await fixture(t, { stored:{ [aggregateKey]:'accepted' } });
   await run(`tap('whatsapp'); document.querySelector('[data-cta="view_investment"]').click()`);
   assert.deepEqual(await run('posts()'), []);
@@ -204,9 +221,7 @@ test('IL with only a saved aggregate opt-in: anonymous allowlist, fast clicks, v
   assert.deepEqual(await run('measurementChoices()'), { [aggregateKey]:'accepted' });
   assert.equal(await run('sessionStorage.length'), 0);
   assert.equal(await run('document.cookie'), '');
-  await run(`settings(); document.getElementById('he-first').click(); save(); tap('email')`);
-  assert.equal((await run('posts()')).length, requests.length - 1);
-  assert.equal(await run('audit.handoffs'), 4);
+  assert.equal(await run('audit.handoffs'), 3);
   assert.ok(!urls.some(url => /facebook|analytics\.js|googletagmanager/.test(url)));
 });
 
@@ -241,7 +256,7 @@ test('new IL visitor: trusted policy starts all three collectors; only anonymous
 });
 
 test('IL close button dismisses only this session; it does not grant consent locally or outside IL', async t => {
-  const { run, until, reload } = await fixture(t);
+  const { run, until, reload, openSettings } = await fixture(t);
   await run('resolveGeo(true)');
   await until(`!!window.EFAnalytics && audit.deliveredPixel.length > 0`);
   assert.deepEqual(await run(`[...document.querySelectorAll('#he-notice button, #he-notice a')].filter(el=>el.getClientRects().length)
@@ -260,17 +275,38 @@ test('IL close button dismisses only this session; it does not grant consent loc
   await until(`!!window.EFAnalytics && audit.deliveredPixel.length > 0`);
   assert.equal(await run(`document.getElementById('he-notice').hidden`), true);
   await reload();
-  await run(`resolveGeo(false); settings()`);
-  await until(`!document.getElementById('he-first').disabled`);
-  assert.deepEqual(await run('checkedOptions()'), [false,false,false]);
+  await run('resolveGeo(false)');
+  await openSettings();
+  assert.deepEqual(await run('checkedOptions()'), [false,false]);
   assert.equal(await run(`typeof fbq + ':' + typeof EFAnalytics`), 'undefined:undefined');
 });
 
-test('privacy policy settings link shows effective defaults after lookup without recording consent', async t => {
+test('IL: the footer offers the policy, and neither a direct settings link nor a later hash opens settings', async t => {
   const { run, until } = await fixture(t, { query:'#privacy-settings' });
-  await run(`resolveGeo(true)`);
-  await until(`document.getElementById('he-settings').open && !document.getElementById('he-detail-option').hidden`);
-  assert.deepEqual(await run('checkedOptions()'), [true,true,true]);
+  await assertNoSettings(run);
+  await run('resolveGeo(true)');
+  await until(`visible('#he-il-close')`);
+  await assertNoSettings(run);
+  assert.equal(await run(`visible('footer a[href$="privacy-policy-he.html"]')`), true);
+  await run(`document.getElementById('he-il-close').click(); goToHash('top')`);
+  await run(`goToHash('privacy-settings')`);
+  await assertNoSettings(run);
+  assert.deepEqual(await run('measurementChoices()'), {});
+});
+
+test('outside IL: a direct settings link waits for lookup, then opens the opt-in dialog', async t => {
+  const { run, until, openSettings } = await fixture(t, { query:'#privacy-settings' });
+  await assertNoSettings(run);
+  await run('resolveGeo(false)');
+  await until(`visible('#he-settings[open]')`);
+  assert.deepEqual(await run('checkedOptions()'), [false,false]);
+  assert.equal(await run(`visible('footer a[href$="privacy-policy-en.html"]')`), true);
+  await run(`document.getElementById('he-cancel').click()`);
+  await openSettings();
+  assert.equal(await run(`document.querySelectorAll('#he-settings input[type=checkbox]').length`), 2);
+  await run(`document.getElementById('he-cancel').click(); goToHash('top')`);
+  await run(`goToHash('privacy-settings')`);
+  assert.equal(await run(`visible('#he-settings[open]')`), true);
   assert.deepEqual(await run('measurementChoices()'), {});
 });
 
@@ -288,6 +324,7 @@ test('notice is visible while policy loads, and closing it is not consent', asyn
 
 test('without page JavaScript the native Hebrew notice can be read and dismissed', async t => {
   const { run } = await fixture(t, { noScripts:true });
+  await assertNoSettings(run);
   assert.equal(await run(`document.querySelector('#he-basic-notice a').getClientRects().length`), 1);
   assert.equal(await run(`new URL(document.querySelector('#he-basic-notice a').href).pathname`), '/privacy-policy-he.html');
   await run(`document.querySelector('#he-basic-notice summary').click()`);
@@ -295,12 +332,13 @@ test('without page JavaScript the native Hebrew notice can be read and dismissed
   assert.deepEqual(await run('[audit.fetches, audit.pixel, audit.legacy]'), [[],[],[]]);
 });
 
-test('direct notice link shows saved choices without replacing a refusal', async t => {
+test('direct IL notice link remains readable and dismissible without replacing a refusal', async t => {
   const { run, until } = await fixture(t, { stored:{[metaKey]:'rejected'}, query:'#privacy-notice' });
   await run(`resolveGeo(true)`);
-  await until(`document.querySelector('#he-basic-copy').textContent.includes('נשמרו')`);
-  assert.equal(await run(`document.querySelector('#he-basic-notice a').getClientRects().length`), 1);
-  await run(`document.querySelector('#he-basic-notice summary').click()`);
+  await until(`visible('#he-basic-notice a[href$="privacy-policy-he.html"], #he-il-notice a[href$="privacy-policy-he.html"]')`);
+  await assertNoSettings(run);
+  await run(`[...document.querySelectorAll('#he-basic-notice summary, #he-il-close')].find(el => el.checkVisibility()).click()`);
+  assert.equal(await run(`visible('#he-basic-notice a, #he-il-close')`), false);
   assert.equal(await run(`localStorage.getItem('${metaKey}')`), 'rejected');
   assert.equal(await run(`typeof fbq`), 'undefined');
 });
@@ -310,18 +348,18 @@ for (const opts of [{ stored: { [legacyKey]: 'rejected', [aggregateKey]: 'accept
                       {signal}, {signal, stored:Object.fromEntries(measurementKeys.map(key=>[key,'accepted']))},
                     ])]) {
   test(`IL denial: ${opts.signal || 'legacy rejection'} (${opts.stored ? 'saved choices' : 'no choices'})`, async t => {
-    const { run, until, urls } = await fixture(t, opts);
+    const { run, urls } = await fixture(t, opts);
     await run(`tap('whatsapp'); resolveGeo(true);`);
-    await until(`document.getElementById('he-summary').textContent.length > 0`);
+    await run(`tap('calendar')`);
+    await assertNoSettings(run);
     if (opts.signal) {
-      assert.equal(await run(`document.querySelector('#he-basic-notice a').getClientRects().length`), 1);
-      assert.equal(await run(`document.querySelector('#he-basic-copy').textContent.includes('כבויה')`), true);
+      assert.equal(await run(`visible('#he-basic-notice a')`), true);
+      assert.match(await run(`document.querySelector('#he-basic-copy').innerText`), /כבויה/);
       await run(`document.querySelector('#he-basic-notice summary').click()`);
-      assert.equal(await run(`document.querySelector('#he-basic-notice').open`), false);
+      assert.equal(await run(`visible('#he-basic-notice a')`), false);
     }
-    await run(`tap('calendar'); settings()`);
     assert.deepEqual(await run('posts()'), []);
-    assert.deepEqual(await run('checkedOptions()'), [false,false,false]);
+    assert.deepEqual(await run('measurementChoices()'), opts.stored || {});
     assert.equal(await run('audit.handoffs'), 2);
     assert.ok(!urls.some(url => /facebook|analytics\.js|googletagmanager/.test(url)));
   });
@@ -333,48 +371,58 @@ for (const [stored, expected] of [
   [{ [detailKey]:'rejected' }, [true,false,false]],
   [{ [metaKey]:'accepted' }, [true,false,true]],
   [{ [metaKey]:'rejected' }, [true,false,false]],
+  [{ [ilMetaKey]:'rejected', [detailKey]:'accepted', [metaKey]:'accepted' }, [true,true,false]],
+  [{ [ilMetaKey]:'accepted' }, [true,false,true]],
   [{ [aggregateKey]:'rejected' }, [false,false,false]],
   [{ [aggregateKey]:'rejected', [detailKey]:'accepted', [metaKey]:'accepted' }, [false,true,true]],
 ]) {
   test(`IL preserves existing measurement choices: ${JSON.stringify(stored)}`, async t => {
     const { run, until } = await fixture(t, { stored });
     const [aggregate, detail, meta] = expected;
-    await run(`resolveGeo(true)`);
-    await run(`settings()`);
-    await until(`!document.getElementById('he-detail-option').hidden`);
-    assert.deepEqual(await run('checkedOptions()'), expected);
+    await run(`tap('calendar'); resolveGeo(true)`);
+    await assertNoSettings(run);
     if (detail) await until(`!!window.EFAnalytics`);
     if (meta) await until(`audit.deliveredPixel.length > 0`);
     await run(`tap('email'); window.EFAnalytics?.flush()`);
     if (detail) await until(`audit.legacy.some(x=>x.event==='handoff_opened')`);
-    assert.equal(await run(`posts().some(x=>x.event==='handoff_opened')`), aggregate);
+    assert.deepEqual(await run(`posts().filter(x=>x.event==='handoff_opened').map(x=>x.detail)`), aggregate ? ['calendar','email'] : []);
     assert.equal(await run(`!!document.querySelector('script[src*="/analytics.js"]')`), detail);
     assert.equal(await run(`!!document.querySelector('script[src*="fbevents.js"]')`), meta);
+    const metaChannels = stored[metaKey] === 'accepted' && !stored[ilMetaKey] ? ['calendar','email'] : ['email'];
     assert.deepEqual(await run('audit.deliveredPixel'), meta
-      ? [['track','PageView'],['trackCustom','ContactIntent',{channel:'email'}]] : []);
+      ? [['track','PageView'], ...metaChannels.map(channel => ['trackCustom','ContactIntent',{channel}])] : []);
     assert.deepEqual(await run('measurementChoices()'), stored);
   });
 }
 
-test('a privacy signal visible only at the edge suppresses even previously accepted collectors', async t => {
-  const { run, until, urls } = await fixture(t, { stored:{ [legacyKey]:'accepted', [metaKey]:'accepted' } });
-  await run(`tap('calendar'); resolveGeo({noticeOnly:false, privacyOptOut:true})`);
-  await run('settings()');
-  await until(`!document.getElementById('he-signal').hidden`);
-  await run(`tap('email')`);
-  assert.deepEqual(await run('checkedOptions()'), [false,false,false]);
-  assert.deepEqual(await run('[posts(), audit.legacy, audit.deliveredPixel]'), [[],[],[]]);
-  assert.ok(!urls.some(url => /facebook|analytics\.js/.test(url)));
-});
+for (const isIsrael of [true,false]) {
+  test(`edge-only privacy signal suppresses saved grants ${isIsrael ? 'inside' : 'outside'} IL`, async t => {
+    const stored = Object.fromEntries(measurementKeys.map(key => [key, 'accepted']));
+    const { run, until, urls } = await fixture(t, { stored, query:'#privacy-settings' });
+    await run(`tap('calendar'); resolveGeo({noticeOnly:false, privacyOptOut:true, isIsrael:${isIsrael}})`);
+    if (isIsrael) {
+      await until(`document.querySelector('#he-basic-copy').innerText.includes('כבויה')`);
+      await assertNoSettings(run);
+    } else {
+      await until(`visible('#he-settings[open] #he-signal')`);
+      assert.deepEqual(await run('checkedOptions()'), [false,false]);
+    }
+    await run(`tap('email')`);
+    assert.deepEqual(await run('measurementChoices()'), stored);
+    assert.deepEqual(await run('[posts(), audit.legacy, audit.deliveredPixel]'), [[],[],[]]);
+    assert.ok(!urls.some(url => /facebook|analytics\.js/.test(url)));
+  });
+}
 
 for (const [label, geo] of [['outside IL',false],['missing country policy',undefined],['not boolean true','true'],
                             ['HTTP error with an IL body','http-error'],['network error','error']]) {
   test(`${label}: dismissing without opt-in never starts tracking`, async t => {
-    const { run, until, urls } = await fixture(t);
+    const { run, until, urls, openSettings } = await fixture(t);
     await run(`tap('calendar'); resolveGeo(${JSON.stringify(geo)})`);
     await until(`document.getElementById('he-dismiss').getClientRects().length > 0`);
-    await run(`document.getElementById('he-dismiss').click(); tap('whatsapp'); settings()`);
-    assert.deepEqual(await run('checkedOptions()'), [false,false,false]);
+    await run(`document.getElementById('he-dismiss').click(); tap('whatsapp')`);
+    await openSettings();
+    assert.deepEqual(await run('checkedOptions()'), [false,false]);
     assert.deepEqual(await run('[posts(), audit.legacy, audit.deliveredPixel]'), [[],[],[]]);
     assert.ok(!urls.some(url => /facebook|analytics\.js/.test(url)));
     assert.deepEqual(await run('measurementChoices()'), {});
@@ -382,69 +430,53 @@ for (const [label, geo] of [['outside IL',false],['missing country policy',undef
 }
 
 test('a late IL response cannot change a lookup that timed out to opt-in', async t => {
-  const { run, until, urls } = await fixture(t);
+  const { run, until, urls, openSettings } = await fixture(t);
   await run(`tap('email')`);
   await until(`document.getElementById('he-dismiss').getClientRects().length > 0`);
   await run(`resolveGeo(true)`);
-  await run(`settings(); tap('whatsapp')`);
-  assert.deepEqual(await run('checkedOptions()'), [false,false,false]);
+  await openSettings();
+  await run(`tap('whatsapp')`);
+  assert.deepEqual(await run('checkedOptions()'), [false,false]);
   assert.deepEqual(await run('[posts(), audit.legacy, audit.deliveredPixel]'), [[],[],[]]);
   assert.ok(!urls.some(url => /facebook|analytics\.js/.test(url)));
 });
 
-test('withdrawing the default Pixel revokes immediately while anonymous and detailed tracking continue', async t => {
-  const { run, until } = await fixture(t);
-  await run(`resolveGeo(true)`);
-  await until(`!!window.EFAnalytics && audit.deliveredPixel.length > 0`);
-  await run(`tap('calendar'); settings(); document.getElementById('he-meta').click(); save(); tap('email')`);
-  await until(`audit.legacy.some(x=>x.event==='handoff_opened' && x.channel==='email')`);
-  assert.deepEqual(await run(`audit.pixel.at(-1)`), ['consent','revoke']);
-  assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['trackCustom','ContactIntent',{channel:'calendar'}]]);
-  assert.deepEqual(await run(`posts().filter(x=>x.event==='handoff_opened').map(x=>x.detail)`), ['calendar','email']);
-  assert.equal(await run('document.cookie'), '');
-  await run('settings()');
-  assert.deepEqual(await run('checkedOptions()'), [true,true,false]);
-});
-
-test('withdrawing all IL defaults survives reload, clears identifiers and stops all three collectors', async t => {
-  const { run, until, reload } = await fixture(t);
-  await run('resolveGeo(true)');
+test('withdrawing both opt-ins outside IL clears identifiers and survives reload', async t => {
+  const { run, until, reload, openSettings } = await fixture(t, { stored:{ [legacyKey]:'accepted', [metaKey]:'accepted' } });
+  await run('resolveGeo(false)');
   await until(`!!window.EFAnalytics && audit.deliveredPixel.length === 1`);
   assert.match(await run('document.cookie'), /_fbp=/);
   assert.ok(await run(`sessionStorage.getItem('ef_visit_id')`));
-  await run('settings()');
-  assert.deepEqual(await run('checkedOptions()'), [true,true,true]);
-  await reload(`for (const id of ['he-first','he-detail','he-meta']) document.getElementById(id).click(); save()`);
-  await run('resolveGeo(true)');
-  await run(`settings(); tap('email')`);
-  assert.deepEqual(await run('checkedOptions()'), [false,false,false]);
+  await openSettings();
+  assert.deepEqual(await run('checkedOptions()'), [true,true]);
+  await reload(`for (const id of ['he-first','he-meta']) document.getElementById(id).click(); save()`);
+  await run('resolveGeo(false)');
+  await openSettings();
+  await run(`tap('email')`);
+  assert.deepEqual(await run('checkedOptions()'), [false,false]);
+  assert.deepEqual(await run('measurementChoices()'), { [legacyKey]:'rejected', [metaKey]:'rejected' });
   assert.deepEqual(await run('[posts(), audit.legacy, audit.deliveredPixel]'), [[],[],[]]);
   assert.equal(await run(`typeof fbq + ':' + typeof EFAnalytics`), 'undefined:undefined');
   assert.deepEqual(await run(`[document.cookie, localStorage.getItem('ef_attr'), sessionStorage.getItem('ef_visit_id')]`), ['',null,null]);
   assert.equal(await run('audit.handoffs'), 1);
 });
 
-test('saving another IL preference neither grants global Meta consent nor overrides a later explicit refusal', async t => {
-  const { run, until, reload } = await fixture(t);
-  await run('resolveGeo(true)');
-  await until(`!!window.EFAnalytics && audit.deliveredPixel.length > 0`);
-  await run(`settings()`);
-  assert.deepEqual(await run('checkedOptions()'), [true,true,true]);
-  await reload(`document.getElementById('he-first').click(); save()`);
-  assert.notEqual(await run(`localStorage.getItem('${metaKey}')`), 'accepted');
-  assert.notEqual(await run(`localStorage.getItem('${legacyKey}')`), 'accepted');
+test('an old IL-only Pixel grant does not apply outside IL or override a subsequent refusal', async t => {
+  const { run, until, reload, openSettings } = await fixture(t, { stored:{ [ilMetaKey]:'accepted' } });
   await run(`tap('email'); resolveGeo(false)`);
-  await run(`settings(); tap('whatsapp')`);
-  assert.deepEqual(await run('checkedOptions()'), [false,false,false]);
+  await openSettings();
+  await run(`tap('whatsapp')`);
+  assert.deepEqual(await run('checkedOptions()'), [false,false]);
   assert.deepEqual(await run('[posts(), audit.legacy, audit.deliveredPixel]'), [[],[],[]]);
   assert.equal(await run(`typeof fbq + ':' + typeof EFAnalytics`), 'undefined:undefined');
   await run(`document.getElementById('he-cancel').click()`);
   await until(`document.getElementById('he-meta-no').getClientRects().length > 0`);
   await reload(`document.getElementById('he-meta-no').click()`);
   await run(`resolveGeo(true)`);
-  await run('settings()');
-  assert.deepEqual(await run(`[localStorage.getItem('${metaKey}'), document.getElementById('he-meta').checked,
-    !!document.querySelector('script[src*="fbevents.js"]')]`), ['rejected',false,false]);
+  await until(`posts().some(x=>x.event==='page_view')`);
+  await assertNoSettings(run);
+  assert.deepEqual(await run(`[localStorage.getItem('${metaKey}'), !!document.querySelector('script[src*="fbevents.js"]')]`),
+    ['rejected',false]);
 });
 
 test('outside Israel a new visitor may explicitly enable only Meta without replaying earlier handoffs', async t => {
@@ -462,18 +494,19 @@ test('outside Israel a new visitor may explicitly enable only Meta without repla
 });
 
 test('unknown/error: first-party opt-in works without Google, duplicate consent UI or pre-consent replay', async t => {
-  const { run, until, urls } = await fixture(t);
+  const { run, until, urls, openSettings } = await fixture(t);
   await run(`tap('email'); resolveGeo('error')`);
   await until(`!document.getElementById('he-notice').hidden`);
   assert.ok(!urls.some(url => /analytics\.js/.test(url)));
-  await run(`settings(); document.getElementById('he-first').click(); save()`);
+  await openSettings();
+  await run(`document.getElementById('he-first').click(); save()`);
   await until('!!window.EFAnalytics');
   await run(`tap('calendar')`);
   await until(`audit.legacy.some(x => x.event==='handoff_opened')`);
   assert.deepEqual(await run(`audit.legacy.filter(x => x.event==='handoff_opened').map(x=>x.channel)`), ['calendar']);
   assert.equal(await run(`audit.legacy.filter(x=>x.event==='page_view').length`), 1);
   assert.deepEqual(await run('posts()'), []);
-  await run('settings()');
+  await openSettings();
   assert.equal(await run(`!!document.getElementById('ef-consent')`), false);
   assert.ok(!urls.some(url => /facebook|googletagmanager/.test(url)));
 });
@@ -492,10 +525,11 @@ test('prior site consent replays early non-IL handoffs once, never implies Pixel
 });
 
 test('withdrawing while legacy loads drops early handoffs and skips collector setup', async t => {
-  const { run, until, releaseLegacy } = await fixture(t, { stored:{ [legacyKey]:'accepted' }, delayLegacy:true });
+  const { run, until, releaseLegacy, openSettings } = await fixture(t, { stored:{ [legacyKey]:'accepted' }, delayLegacy:true });
   await run(`tap('whatsapp'); resolveGeo(false)`);
   await until(`Array.from(document.scripts).some(s=>s.src.includes('analytics.js'))`);
-  await run(`settings(); document.getElementById('he-first').click(); save(); tap('email')`);
+  await openSettings();
+  await run(`document.getElementById('he-first').click(); save(); tap('email')`);
   const loaded = run(`new Promise(resolve=>document.querySelector('script[src*="analytics.js"]').addEventListener('load',()=>resolve(true)))`);
   releaseLegacy();
   await loaded;
@@ -506,17 +540,20 @@ test('withdrawing while legacy loads drops early handoffs and skips collector se
 });
 
 test('explicit Pixel starts manual-only; withdrawal clears pending events and both cookie scopes', async t => {
-  const { run, until, releasePixel, urls } = await fixture(t, { delayPixel: true, stored: { [legacyKey]: 'accepted' } });
-  await run(`tap('email'); resolveGeo(true)`);
-  await until('posts().length > 0');
+  const { run, until, releasePixel, urls, openSettings } = await fixture(t, { delayPixel: true, stored: { [legacyKey]: 'accepted' } });
+  await run(`tap('email'); resolveGeo(false)`);
+  await openSettings();
   assert.ok(!urls.some(url => url.includes('facebook')));
-  const toggle = `settings(); document.getElementById('he-meta').click(); save()`;
+  const toggle = `document.getElementById('he-meta').click(); save()`;
   await run(toggle);
   await until(`typeof fbq === 'function'`);
-  await run(`tap('whatsapp'); ${toggle}; tap('email')`);
+  await run(`tap('whatsapp')`);
+  await openSettings();
+  await run(`${toggle}; tap('email')`);
   releasePixel();
   await until(`typeof fbq.callMethod==='function'`);
   assert.ok((await run('audit.pixel')).every(x => x[0]==='consent' && x[1]==='revoke'));
+  await openSettings();
   await run(toggle);
   await run(`document.querySelector('[data-cta="masthead_talk"]').click(); tap('calendar');`);
   let calls = await run('audit.pixel');
@@ -528,6 +565,7 @@ test('explicit Pixel starts manual-only; withdrawal clears pending events and bo
   assert.ok(calls.some(x=>x[0]==='consent' && x[1]==='grant'));
   assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['trackCustom','ContactIntent',{channel:'calendar'}]]);
   assert.match(await run('document.cookie'), /_fbp=/);
+  await openSettings();
   await run(`${toggle}; tap('whatsapp')`);
   calls = await run('audit.pixel');
   assert.deepEqual(calls.at(-1), ['consent','revoke']);

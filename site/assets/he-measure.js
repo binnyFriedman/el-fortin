@@ -23,14 +23,7 @@
   }
   readChoices();
   let policy = 'pending';
-  // Never override a site-wide rejection automatically, even if an older
-  // anonymous preference says yes. An explicit exception is for this view only.
-  let anonymousForThisView = false;
-  const anonymousChoice = () => choices.legacy === 'rejected' ? anonymousForThisView : choices.anonymous !== 'rejected';
-  function chooseAnonymous(enabled) {
-    anonymousForThisView = enabled && choices.legacy === 'rejected';
-    if (!anonymousForThisView) choose('anonymous', enabled);
-  }
+  const anonymousChoice = () => choices.legacy !== 'rejected' && choices.anonymous !== 'rejected';
   const anonymousAllowed = () => policy === 'anonymous' && !privacySignal() && anonymousChoice();
   // Only genuinely new visitors get regional defaults. A missing category
   // in an older saved choice was off; migration must not turn it on.
@@ -224,7 +217,7 @@
     const review = location.hash === '#privacy-notice';
     const informed = blocked || policy === 'pending' || (review && alreadyChose);
     basicCopy.textContent = blocked ? 'הדפדפן ביקש שלא לעקוב. המדידה באתר ובפייסבוק כבויה.' :
-      review && alreadyChose ? 'העדפות הפרטיות שלכם נשמרו. אפשר לשנות אותן בהגדרות הפרטיות בתחתית העמוד.' : loadingCopy;
+      review && alreadyChose ? 'העדפות הפרטיות שלכם נשמרו.' : loadingCopy;
     basic.hidden = Boolean(dismissed || !informed);
     notice.hidden = Boolean(dismissed || !basic.open || informed || alreadyChose || (il && closedInTab && !review));
     byId('he-il-notice').hidden = !il;
@@ -235,16 +228,9 @@
   function refreshSettings() {
     const blocked = privacySignal();
     byId('he-signal').hidden = !blocked;
-    byId('he-first-label').textContent = policy === 'pending' ? 'הגדרת המדידה באתר נטענת…' :
-      policy === 'anonymous' && choices.legacy === 'rejected' ? 'מדידה באתר נדחתה בעבר. אפשר לאפשר ספירה אנונימית לביקור הנוכחי בלבד.' :
-      policy === 'anonymous' ? 'ספירה אנונימית בעמוד הזה, ללא מזהה ביקור או עוגיות מדידה.' :
-      'אנליטיקה של האתר: שמירת מזהה ביקור, מקור ההגעה ופעילות באתר לצורך מדידה.';
-    first.disabled = blocked || policy === 'pending';
-    first.checked = policy === 'anonymous' ? anonymousAllowed() : legacyAllowed();
-    byId('he-detail-option').hidden = policy !== 'anonymous';
-    byId('he-detail').disabled = blocked || choices.legacy === 'rejected';
-    byId('he-detail').checked = policy === 'anonymous' && legacyAllowed();
-    advertising.disabled = blocked || policy === 'pending';
+    first.disabled = blocked;
+    first.checked = legacyAllowed();
+    advertising.disabled = blocked;
     advertising.checked = !blocked && metaChoice();
   }
   function closeSettings() {
@@ -252,12 +238,12 @@
     else settings.removeAttribute('open');
   }
   function openSettings() {
+    if (policy !== 'opt-in' || settings.open) return;
     refreshSettings();
     if (typeof settings.showModal === 'function') settings.showModal();
     else settings.setAttribute('open', '');
   }
   document.querySelectorAll('[data-consent-settings]').forEach(button => button.addEventListener('click', openSettings));
-  if (location.hash === '#privacy-settings') openSettings();
   window.addEventListener('hashchange', () => {
     if (location.hash === '#privacy-notice') {
       dismissed = false;
@@ -273,7 +259,7 @@
   };
   byId('he-dismiss').onclick = () => { dismissed = true; refreshNotice(); };
   function answerMeta(enabled) {
-    if (privacySignal()) return;
+    if (policy !== 'opt-in' || privacySignal()) return;
     setExplicitMetaChoice(enabled);
     dismissed = true;
     applyChoices();
@@ -286,19 +272,12 @@
   }
   byId('he-cancel').onclick = closeSettings;
   byId('he-save').onclick = () => {
+    if (policy !== 'opt-in' || !settings.open) return;
     dismissed = true;
     if (!privacySignal()) {
-      if (policy === 'anonymous' && first.checked !== anonymousChoice()) chooseAnonymous(first.checked);
-      if (policy === 'anonymous') {
-        if (!byId('he-detail').disabled) choose('detail', byId('he-detail').checked);
-        choose('ilMeta', advertising.checked);
-        if (!advertising.checked && choices.meta === 'accepted') choose('meta', false);
-      }
-      if (policy === 'opt-in') {
-        choose('legacy', first.checked);
-        if (!first.checked) clearLegacyData();
-      }
-      if (policy === 'opt-in' && advertising.checked !== (choices.meta === 'accepted')) {
+      choose('legacy', first.checked);
+      if (!first.checked) clearLegacyData();
+      if (advertising.checked !== (choices.meta === 'accepted')) {
         setExplicitMetaChoice(advertising.checked);
       }
       if (!advertising.checked && !pixelActive) clearMetaCookies();
@@ -323,7 +302,6 @@
     syncPixel();
   }
   function restoreChoices() {
-    anonymousForThisView = false;
     readChoices();
     for (const item of earlyHandoffs) {
       item.anonymous &&= anonymousChoice();
@@ -345,10 +323,11 @@
   function finishPolicy(il) {
     if (policy !== 'pending') return;
     policy = il ? 'anonymous' : 'opt-in';
+    byId('he-footer-settings').hidden = il;
     const policyUrl = il ? 'privacy-policy-he.html' : 'privacy-policy-en.html';
     document.querySelectorAll('[data-he-policy]').forEach(link => { link.href = policyUrl; });
     if (privacySignal()) clearMetaCookies();
-    if (settings.open) refreshSettings();
+    if (location.hash === '#privacy-settings') openSettings();
     applyChoices();
     for (const item of earlyHandoffs) {
       if (anonymousAllowed() && item.anonymous) count('handoff_opened', item.channel);

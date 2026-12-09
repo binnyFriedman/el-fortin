@@ -17,7 +17,7 @@ Contact links and forms work without any measurement.
 - **El Fortín’s own numbers:** `he_measure_counts` holds daily totals for page
   loads, sections seen, scroll milestones, and WhatsApp/calendar/email taps.
   The Hebrew page uses this limited mode for Israeli connections with a small
-  notice and an opt-out. The edge checks the connection country; `/index-he`,
+  informational notice. The edge checks the connection country; `/index-he`,
   Hebrew language, and campaign UTMs alone do not qualify. The counter stores
   no identifier, referrer, click ID, or individual event. `other` includes
   direct traffic and unrecognised campaign tags. Outside Israel (or when
@@ -27,9 +27,9 @@ Contact links and forms work without any measurement.
   identified by the edge as connecting from Israel, detailed events (`site_events`)
   and Meta (`PageView`, `ContactIntent`) start with the on-page notice.
   **סגירה** only dismisses it; it does not grant, deny, or record consent.
-  Previous choices and browser opt-outs take precedence. The separate
-  [Israeli campaign policy](site/privacy-policy-he.html) includes a tracking-free
-  opt-out. Anonymous totals overlap with detailed events: don't add them.
+  Previous choices and browser opt-outs take precedence. The Israeli page links
+  to a [static privacy policy](site/privacy-policy-he.html), with no on-site
+  measurement controls. Anonymous totals overlap with detailed events: don't add them.
   Outside Israel or on a failed lookup, the existing opt-in applies. An old
   analytics acceptance is not permission for Meta. The custom conversion
   **El Fortín · Contact link tap** (`1458553759767289`) counts `ContactIntent`
