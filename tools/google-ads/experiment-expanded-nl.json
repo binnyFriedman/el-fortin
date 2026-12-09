@@ -4,5 +4,7 @@
   "baseCampaignId": "24259919998",
   "scheduled": true,
   "startedAt": "2026-10-26T14:11:59.936Z",
-  "createdAt": "2026-10-26T14:04:49.000Z"
+  "createdAt": "2026-10-26T14:04:49.000Z",
+  "haltedAt": "2026-11-06T11:18:08Z",
+  "experimentStatus": "HALTED"
 }

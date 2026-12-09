@@ -1,0 +1,1480 @@
+/* El Fortín · group homepage
+   A printed stage guide in seven spreads. One sandstone thread walks the route.
+
+   1. Tokens          5. Spread 01 Portada      9. Spread 05 Las llaves
+   2. Base            6. Spread 02 La idea     10. Spread 06 Después
+   3. Masthead        7. Spread 03 La búsqueda 11. Spread 07 La muralla
+   4. Shared pieces   8. Spread 04 La obra     12. Colophon · 13. Motion */
+
+/* ---------- 1. Tokens ---------- */
+
+:root {
+  /* Brand */
+  --navy: #293F5B;
+  --cal: #F3EDE3;
+  --sandstone: #A6835F;
+
+  /* Sub-brand accents: used as-is for dots, big numerals and the index marks. */
+  --capital: #A6835F;
+  --inmobiliaria: #97AAB9;
+  --desarrollo: #A85A3C;
+  --gestion: #5B6248;
+
+  /* Text-safe inks. The pure accents fall below 4.5:1 on lime-wash at label size,
+     so small type uses these darker siblings of the same hue. */
+  --sandstone-ink: #7A5C3B;
+  --inmobiliaria-ink: #4F6B80;
+  --desarrollo-ink: #9A4F33;
+  --gestion-ink: #5B6248;
+  --navy-soft: #4A5D76;
+  --navy-deep: #1E3048;
+
+  /* Type */
+  --font-display: "Marcellus", "Iowan Old Style", "Palatino Linotype", serif;
+  --font-body: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --size-body: clamp(1.0625rem, 0.95rem + 0.3vw, 1.1875rem);
+  --size-label: 0.75rem;
+
+  /* Page geometry. The thread travels in the lanes: half a margin in from each edge. */
+  --margin: clamp(24px, 4.45vw, 64px);
+  --header: 72px;
+  --top: calc(var(--header) + 48px);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* A door leaf: a little inertia as it starts, a long settle as it comes to rest. */
+  --ease-swing: cubic-bezier(0.45, 0, 0.15, 1);
+
+  /* The arched, house-shaped door from the logo, as a stretchable mask. */
+  --door-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'%3E%3Cpath d='M0 160V46C0 18 22 4 50 0c28 4 50 18 50 46v114z'/%3E%3C/svg%3E");
+  --door-ratio: 0.625;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --header: 56px;
+    --top: calc(var(--header) + 40px);
+    --size-label: 0.6875rem;
+  }
+}
+
+/* ---------- 2. Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--cal);
+  scroll-behavior: smooth;
+  scrollbar-color: var(--sandstone) var(--cal);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* One spread per screen where there is room for it. Smaller screens scroll freely:
+   their spreads are taller than the screen, and snapping would fight the reader. */
+@media (min-width: 900px) and (min-height: 680px) {
+  html {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+/* The small-screen menu covers the page, so the page holds still behind it. */
+html.has-open-menu {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--cal);
+  color: var(--navy);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  caret-color: var(--sandstone);
+}
+
+::selection {
+  background: var(--sandstone);
+  color: var(--cal);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sandstone-ink);
+  outline-offset: 4px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+p,
+figure,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+}
+
+main {
+  position: relative;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 60;
+  padding: 10px 16px;
+  background: var(--navy);
+  color: var(--cal);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ---------- 3. Masthead ---------- */
+
+.masthead {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.6vw, 40px);
+  height: var(--header);
+  padding: 0 var(--margin);
+  background: var(--cal);
+}
+
+.logo {
+  display: block;
+  flex: none;
+}
+
+/* LOGO SLOT: the unchanged logo file, inked navy through a mask because the supplied PNG is white. */
+.logo__mark {
+  display: block;
+  height: 30px;
+  aspect-ratio: 350 / 100;
+  background: var(--navy);
+  -webkit-mask: url("../img/logo-el-fortin.png") left center / contain no-repeat;
+  mask: url("../img/logo-el-fortin.png") left center / contain no-repeat;
+}
+
+.menu {
+  margin-left: auto;
+}
+
+.menu__list {
+  display: flex;
+  gap: clamp(18px, 2.2vw, 34px);
+}
+
+.menu a {
+  display: block;
+  padding: 8px 0;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  background: linear-gradient(var(--sandstone), var(--sandstone)) left bottom 4px / 0 1.5px no-repeat;
+  transition: background-size 400ms var(--ease-out);
+}
+
+.menu a:hover,
+.menu a[aria-current="true"] {
+  background-size: 100% 1.5px;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--sandstone-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Seven ticks: the stages walked, the one you stand on, the ones ahead. */
+.stage__ticks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stage__ticks i {
+  width: 12px;
+  height: 1.5px;
+  background: var(--sandstone);
+  opacity: 0.32;
+  transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+}
+
+.stage__ticks i.is-walked {
+  opacity: 1;
+}
+
+.stage__ticks i.is-current {
+  opacity: 1;
+  transform: scaleY(6);
+}
+
+.menu-toggle {
+  display: none;
+  padding: 10px 0 10px 8px;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font: 500 0.9375rem var(--font-body);
+  cursor: pointer;
+}
+
+@media (max-width: 899px) {
+  .logo__mark {
+    height: 26px;
+  }
+
+  .stage {
+    margin-left: auto;
+  }
+
+  .stage__ticks {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .menu {
+    position: fixed;
+    inset: var(--header) 0 0 0;
+    margin: 0;
+    padding: 32px var(--margin);
+    background: var(--cal);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out), visibility 0s 400ms;
+  }
+
+  .menu.is-open {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  .menu__list {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .menu a {
+    padding: 10px 0;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.01em;
+    background-position: left bottom 8px;
+  }
+}
+
+/* ---------- 4. Shared pieces ---------- */
+
+.spread {
+  position: relative;
+  min-height: 100svh;
+  padding: var(--top) var(--margin) var(--margin);
+}
+
+@media (min-width: 900px) and (min-height: 680px) {
+  .spread {
+    height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+/* The thread. One line; solid where you have walked, dotted where the route still lies ahead. */
+.thread {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.thread path {
+  fill: none;
+  stroke: var(--sandstone);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thread__ahead {
+  stroke-dasharray: 0.1 7;
+  opacity: 0.75;
+}
+
+.thread__node {
+  fill: var(--cal);
+  stroke: var(--sandstone);
+  stroke-width: 1.5;
+  transition: fill 500ms var(--ease-out);
+}
+
+.thread__node.is-walked {
+  fill: var(--sandstone);
+}
+
+.kicker,
+.chapter,
+.plate-caption {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.kicker {
+  color: var(--sandstone-ink);
+}
+
+/* Chapter label: an accent waymark dot, then the label in that accent's ink. */
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--chapter-ink);
+}
+
+.chapter::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--chapter-accent);
+}
+
+.chapter--capital {
+  --chapter-accent: var(--capital);
+  --chapter-ink: var(--sandstone-ink);
+}
+
+.chapter--inmobiliaria {
+  --chapter-accent: var(--inmobiliaria);
+  --chapter-ink: var(--inmobiliaria-ink);
+}
+
+.chapter--desarrollo {
+  --chapter-accent: var(--desarrollo);
+  --chapter-ink: var(--desarrollo-ink);
+}
+
+.chapter--gestion {
+  --chapter-accent: var(--gestion);
+  --chapter-ink: var(--gestion-ink);
+}
+
+/* Captions are read, not scanned, so they keep their word shapes: mono, but not capitals. */
+.plate-caption {
+  display: block;
+  color: var(--navy-soft);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.plate-caption--vertical {
+  position: absolute;
+  left: calc(100% + 12px);
+  bottom: 0;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+.body {
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+.plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A door: any box wearing the arched mask. */
+.door {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--navy);
+  -webkit-mask: var(--door-mask) center / 100% 100% no-repeat;
+  mask: var(--door-mask) center / 100% 100% no-repeat;
+}
+
+.door img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 30px;
+  background: var(--navy);
+  color: var(--cal);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 400ms var(--ease-out);
+}
+
+.button svg {
+  transition: translate 400ms var(--ease-out);
+}
+
+.button:hover {
+  background: var(--navy-deep);
+}
+
+.button:hover svg {
+  translate: 6px 0;
+}
+
+.button:active {
+  background: #16263A;
+}
+
+/* ---------- 5. Spread 01 · Portada ---------- */
+
+.cover {
+  container-type: size;
+  height: 100svh;
+  min-height: 600px;
+  padding: 0;
+
+  /* The door stands on the bottom edge. The inverse headline is clipped to these same numbers. */
+  --door-h: calc(100cqh - var(--top));
+  --door-w: calc(var(--door-h) * var(--door-ratio));
+  --door-x: calc(88cqw - var(--door-w));
+  --title-size: clamp(56px, min(10.2cqw, 19cqh), 160px);
+}
+
+.cover__kicker {
+  position: absolute;
+  top: var(--top);
+  left: var(--margin);
+}
+
+.cover__title {
+  position: absolute;
+  top: 31cqh;
+  left: var(--margin);
+  margin: 0;
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: var(--title-size);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.012em;
+  white-space: nowrap;
+}
+
+.cover__title-break {
+  display: block;
+}
+
+.cover__figure {
+  position: absolute;
+  bottom: 0;
+  left: var(--door-x);
+  width: var(--door-w);
+  height: var(--door-h);
+}
+
+/* The photograph's own box, sized the way object-fit: cover would crop it into the door.
+   The glow is placed in the photograph's coordinates, so it stays on the window at any crop. */
+.cover__photo {
+  --photo-ratio: 0.75;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(var(--door-w), var(--door-h) * var(--photo-ratio));
+  height: max(var(--door-h), var(--door-w) / var(--photo-ratio));
+  translate: -50% -50%;
+}
+
+/* Night falls a little heavier on the side the headline crosses. */
+.cover__door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(18 26 40 / 0.5), rgb(18 26 40 / 0) 46%);
+}
+
+/* The one lit window: 59% across the photograph, 52% down. */
+.cover__glow {
+  position: absolute;
+  top: 52%;
+  left: 59%;
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(255 198 116 / 0.6), rgb(255 170 84 / 0.2) 45%, rgb(255 170 84 / 0) 72%);
+  mix-blend-mode: screen;
+}
+
+.cover__figure .plate-caption--vertical {
+  bottom: 76px;
+}
+
+.cover__inverse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: var(--door-mask);
+  mask-image: var(--door-mask);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: left var(--door-x) bottom 0;
+  mask-position: left var(--door-x) bottom 0;
+  -webkit-mask-size: var(--door-w) var(--door-h);
+  mask-size: var(--door-w) var(--door-h);
+}
+
+.cover__inverse .cover__title {
+  color: var(--cal);
+}
+
+.cover__sub {
+  position: absolute;
+  bottom: 92px;
+  left: var(--margin);
+  max-width: 34ch;
+}
+
+@media (max-width: 899px) {
+  /* Everything hangs from the top: kicker, three lines of headline, then the door takes
+     whatever height the screen has left. Nothing depends on the screen being a given height. */
+  .cover {
+    height: max(100svh, 620px);
+    --title-size: clamp(40px, 14.4cqw, 76px);
+    --kicker-top: calc(var(--header) + 22px);
+    --title-top: calc(var(--kicker-top) + 44px);
+    /* The last line of the headline steps into the top of the arch. */
+    --door-top: calc(var(--title-top) + 2.14 * var(--title-size));
+    --door-w: calc(100cqw - 2 * var(--margin));
+    --door-h: calc(100cqh - var(--door-top));
+    --door-x: var(--margin);
+  }
+
+  .cover__kicker {
+    top: var(--kicker-top);
+  }
+
+  .cover__title {
+    top: var(--title-top);
+  }
+
+  .cover__title span {
+    display: block;
+  }
+
+  .cover__door::after {
+    background: linear-gradient(to top, rgb(14 20 32 / 0.86), rgb(14 20 32 / 0) 44%);
+  }
+
+  .cover__figure .plate-caption--vertical {
+    display: none;
+  }
+
+  .cover__sub {
+    z-index: 4;
+    right: calc(var(--margin) + 22px);
+    bottom: 64px;
+    left: calc(var(--margin) + 22px);
+    color: var(--cal);
+  }
+}
+
+/* ---------- 6. Spread 02 · La idea ---------- */
+
+.idea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(80px, 9.4vw, 140px);
+}
+
+.idea__photo {
+  align-self: start;
+}
+
+.idea__photo picture {
+  display: block;
+  height: max(360px, calc(100svh - var(--top) - var(--margin) - 30px));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+}
+
+.idea__photo .plate-caption {
+  margin-top: 12px;
+}
+
+.idea__text {
+  align-self: center;
+  max-width: 800px;
+  padding-bottom: 5vh;
+}
+
+.idea__quote {
+  margin-top: 30px;
+  font-family: var(--font-display);
+  font-size: clamp(40px, min(5.4vw, 9.4vh), 84px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.008em;
+  text-wrap: balance;
+}
+
+/* The thread underlines the quote in the gap this margin leaves. */
+.idea__body {
+  margin-top: 68px;
+}
+
+@media (max-width: 899px) {
+  .idea {
+    display: block;
+  }
+
+  .idea__photo picture {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  .idea__photo img {
+    object-position: 50% 82%;
+  }
+
+  .idea__text {
+    padding: 44px 0 24px;
+  }
+
+  .idea__quote {
+    margin-top: 22px;
+  }
+
+  .idea__body {
+    margin-top: 56px;
+  }
+}
+
+/* ---------- 7. Spread 03 · La búsqueda ---------- */
+
+.search {
+  display: grid;
+  grid-template-columns: minmax(300px, 30%) minmax(0, 1fr);
+  column-gap: clamp(40px, 5vw, 96px);
+}
+
+.search__text {
+  align-self: end;
+  padding-bottom: 8px;
+}
+
+.search__title {
+  margin: 28px 0 26px;
+  font-family: var(--font-display);
+  font-size: clamp(40px, min(5vw, 9vh), 76px);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: 0.008em;
+  text-wrap: balance;
+}
+
+.doors {
+  --thumb-h: max(200px, calc((100svh - var(--top) - var(--margin) - 96px) / 2));
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: end;
+  align-content: start;
+  gap: 44px 28px;
+}
+
+.doors img {
+  width: auto;
+  height: var(--thumb-h);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.doors .plate-caption {
+  margin-top: 9px;
+}
+
+.doors__item {
+  transition: opacity 900ms var(--ease-out) 500ms, filter 900ms var(--ease-out) 500ms;
+}
+
+/* Five dim, one stays lit. Without script the sheet simply arrives that way. */
+html:not(.js) .doors__item:not(.is-lit),
+.doors.is-arrived .doors__item:not(.is-lit) {
+  opacity: 0.25;
+  filter: saturate(0);
+}
+
+@media (hover: hover) {
+  .doors.is-arrived .doors__item:not(.is-lit):hover {
+    opacity: 1;
+    filter: none;
+    transition-duration: 400ms;
+    transition-delay: 0s;
+  }
+}
+
+@media (max-width: 899px) {
+  .search {
+    display: block;
+  }
+
+  .search__text {
+    padding-bottom: 52px;
+  }
+
+  .search__title {
+    margin: 22px 0 20px;
+  }
+
+  .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 16px;
+    padding-bottom: 44px;
+  }
+
+  .doors img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* ---------- 8. Spread 04 · La obra ---------- */
+
+.works {
+  display: grid;
+  grid-template-columns: minmax(0, 56fr) minmax(0, 34fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "photo text"
+    "materials text"
+    "title title";
+  column-gap: clamp(48px, 4.4vw, 64px);
+}
+
+.works__photo {
+  grid-area: photo;
+  margin-left: calc(-1 * var(--margin));
+}
+
+/* Dragged sideways from anywhere on the photograph. Up-and-down swipes still scroll the page. */
+.compare {
+  --pos: 50%;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: max(260px, calc(100svh - var(--top) - var(--margin) - 290px));
+  width: 100%;
+  overflow: hidden;
+  background: var(--navy);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.compare img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.compare__before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+
+/* The fallback divider. With script the thread itself takes this place. */
+.compare__divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 1.5px;
+  translate: -50% 0;
+  background: var(--sandstone);
+}
+
+.js .compare__divider {
+  display: none;
+}
+
+.compare__tag {
+  position: absolute;
+  padding: 6px 10px;
+  background: rgb(30 48 72 / 0.78);
+  color: var(--cal);
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.compare__tag--note {
+  top: 14px;
+  right: 14px;
+}
+
+.compare__tag--before {
+  bottom: 14px;
+  left: 14px;
+}
+
+.compare__tag--after {
+  right: 14px;
+  bottom: 14px;
+}
+
+/* The range input is what the keyboard and assistive technology use. Pointers drag the frame itself. */
+.compare__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.compare__grip {
+  position: absolute;
+  top: 50%;
+  left: var(--pos);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  border: 1.5px solid var(--sandstone);
+  border-radius: 50%;
+  background: var(--cal);
+  color: var(--navy);
+  pointer-events: none;
+  transition: scale 400ms var(--ease-out);
+}
+
+.compare.is-dragging .compare__grip {
+  scale: 1.08;
+}
+
+@media (hover: hover) {
+  .compare:hover .compare__grip {
+    scale: 1.08;
+  }
+}
+
+.compare__range:focus-visible ~ .compare__grip {
+  outline: 2px solid var(--cal);
+  outline-offset: 3px;
+}
+
+.works__text {
+  grid-area: text;
+}
+
+.works__body {
+  max-width: none;
+  margin-top: 30px;
+  columns: 2;
+  column-gap: 28px;
+}
+
+.materials {
+  grid-area: materials;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 40px;
+}
+
+.materials img {
+  width: 100%;
+  height: clamp(40px, 6vh, 56px);
+  object-fit: cover;
+}
+
+.materials .plate-caption {
+  margin-top: 9px;
+}
+
+.works__title {
+  grid-area: title;
+  align-self: end;
+  display: flex;
+  align-items: baseline;
+  gap: 0.36em;
+  font-family: var(--font-display);
+  font-size: clamp(40px, min(5.6vw, 9.5vh), 88px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0.008em;
+}
+
+.works__number {
+  color: var(--desarrollo);
+}
+
+@media (max-width: 899px) {
+  .works {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .works__text {
+    display: contents;
+  }
+
+  .works .chapter {
+    order: 1;
+  }
+
+  .works__title {
+    order: 2;
+    flex-wrap: wrap;
+    margin: 22px 0 44px;
+  }
+
+  .works__photo {
+    order: 3;
+    margin-inline: calc(-1 * var(--margin));
+  }
+
+  .compare {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+  }
+
+  .materials {
+    order: 4;
+    margin-top: 32px;
+  }
+
+  .materials .plate-caption {
+    letter-spacing: 0.08em;
+  }
+
+  .works__body {
+    order: 5;
+    margin: 36px 0 24px;
+    columns: 1;
+  }
+}
+
+/* ---------- 9. Spread 05 · Las llaves ---------- */
+
+.keys {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  row-gap: clamp(24px, 4vh, 40px);
+}
+
+.keys__figure {
+  position: relative;
+  height: clamp(320px, 56svh, 560px);
+  aspect-ratio: 5 / 8;
+}
+
+/* The thread closes around the keys 65% of the way down the door, so the caption sits above that line. */
+.keys__figure .plate-caption--vertical {
+  bottom: calc(35% + 18px);
+}
+
+@media (max-width: 899px) {
+  .keys__figure .plate-caption--vertical {
+    display: none;
+  }
+}
+
+/* The two leaves of the door, hinged on the jambs. They only stand closed when script
+   can open them and motion is welcome (section 13); otherwise the photograph is simply there. */
+.door__leaves {
+  position: absolute;
+  inset: 0;
+  display: none;
+  perspective: 900px;
+}
+
+.door__leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* A hair short of half, so a crack of light shows between the closed leaves. */
+  width: calc(50% - 0.75px);
+  background: var(--navy);
+}
+
+.door__leaf:first-child {
+  left: 0;
+  transform-origin: left center;
+}
+
+.door__leaf:last-child {
+  right: 0;
+  transform-origin: right center;
+}
+
+.keys__line {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+/* ---------- 10. Spread 06 · Después ---------- */
+
+/* The four seasons are one strip of photographs. By default the reader moves it sideways
+   by hand, which is what a finger expects. On wide screens the stage pins instead and
+   scrolling down turns the calendar (see "pinned" below). */
+.after {
+  padding: 0;
+}
+
+.after__stop {
+  display: none;
+}
+
+.after__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(300px, 31%) minmax(0, 1fr);
+  column-gap: clamp(40px, 5vw, 96px);
+  min-height: 100svh;
+  padding: var(--top) 0 0 var(--margin);
+}
+
+.after__text {
+  align-self: center;
+  padding-bottom: 96px;
+}
+
+.after__title {
+  margin: 28px 0 26px;
+  font-family: var(--font-display);
+  font-size: clamp(36px, min(4.6vw, 8vh), 68px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.008em;
+  text-wrap: balance;
+}
+
+/* The strip's window. It runs off the right edge of the page, so the next season always peeks in. */
+.after__viewport {
+  align-self: start;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sandstone) transparent;
+}
+
+.seasons {
+  display: flex;
+  gap: 28px;
+  width: max-content;
+  padding-right: var(--margin);
+}
+
+.seasons__page {
+  scroll-snap-align: start;
+}
+
+.seasons img {
+  width: auto;
+  height: max(240px, calc(100svh - var(--top) - 152px));
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transition: opacity 700ms var(--ease-out);
+}
+
+/* The season in front is in full colour; the others wait. Captions stay fully legible. */
+.js .seasons__page:not(.is-current) img {
+  opacity: 0.38;
+}
+
+.seasons .plate-caption {
+  margin-top: 12px;
+}
+
+/* Pinned: four stops tall. The stage stays put while scrolling turns the calendar. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .js .after {
+    height: 400svh;
+    min-height: 0;
+    scroll-snap-align: none;
+  }
+
+  .js .after__stop {
+    position: absolute;
+    top: calc(var(--stop) * 100svh);
+    left: 0;
+    display: block;
+    width: 1px;
+    height: 100svh;
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .js .after__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Seasons that have passed leave by the left edge of the window, clear of the text. */
+  .js .after__viewport {
+    overflow: hidden;
+    scroll-snap-type: none;
+  }
+
+  .js .seasons {
+    translate: calc(var(--shift, 0) * -1px) 0;
+    will-change: translate;
+  }
+}
+
+@media (max-width: 899px) {
+  .after {
+    min-height: 0;
+  }
+
+  .after__stage {
+    display: block;
+    min-height: 0;
+    padding-bottom: 64px;
+  }
+
+  .after__text {
+    padding: 0 var(--margin) 36px 0;
+  }
+
+  .after__title {
+    margin: 18px 0 16px;
+  }
+
+  .after__viewport {
+    scrollbar-width: none;
+  }
+
+  .after__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .seasons {
+    gap: 16px;
+  }
+
+  .seasons img {
+    width: min(72vw, 340px);
+    height: auto;
+  }
+}
+
+/* ---------- 11. Spread 07 · La muralla ---------- */
+
+.wall {
+  --display: clamp(34px, min(4.6vw, 7.4vh), 68px);
+  display: flex;
+  flex-direction: column;
+}
+
+.index__row a {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 20px;
+  padding: clamp(4px, 1.1vh, 12px) 0;
+  text-decoration: none;
+}
+
+.index__number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--chapter-ink);
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.index__number::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--chapter-accent);
+}
+
+.index__name {
+  font-family: var(--font-display);
+  font-size: var(--display);
+  line-height: 1.14;
+  letter-spacing: 0.008em;
+  transition: color 400ms var(--ease-out), translate 500ms var(--ease-out);
+}
+
+.index__row a:hover .index__name {
+  color: var(--chapter-ink);
+  translate: 10px 0;
+}
+
+.index__role {
+  color: var(--navy-soft);
+}
+
+/* The wall stands on the ground: it and the closing line sit at the foot of the page. */
+.wall__line {
+  position: relative;
+  flex: none;
+  height: clamp(84px, 14vh, 132px);
+  margin-top: auto;
+}
+
+.wall__logo {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: clamp(40px, 6vh, 54px);
+  translate: 0 -50%;
+}
+
+.wall__close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+
+.wall__closing {
+  font-family: var(--font-display);
+  font-size: var(--display);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.008em;
+}
+
+@media (max-width: 899px) {
+  .index__row a {
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    padding: 12px 0;
+  }
+
+  .index__role {
+    grid-column: 2;
+  }
+
+  .wall__line {
+    height: 120px;
+  }
+
+  .wall__close {
+    padding-bottom: 28px;
+  }
+}
+
+/* ---------- 12. Colophon ---------- */
+
+.colophon {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px clamp(32px, 5vw, 96px);
+  padding: 64px var(--margin) 44px;
+  background: var(--navy);
+  color: var(--cal);
+  scroll-snap-align: end;
+}
+
+.colophon__logo {
+  width: 190px;
+  height: auto;
+}
+
+.colophon .kicker {
+  margin-bottom: 18px;
+  color: #D9C2A6;
+}
+
+.colophon__list li + li {
+  margin-top: 8px;
+}
+
+.colophon a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
+  transition: background-size 400ms var(--ease-out);
+}
+
+.colophon a:hover {
+  background-size: 100% 1.5px;
+}
+
+/* Secondary text on navy is the lime-wash itself, quieter; never a grey. */
+.colophon__placeholder,
+.colophon__note {
+  color: #D6CDBF;
+}
+
+.colophon__note {
+  grid-column: 1 / -1;
+  max-width: 62ch;
+  padding-top: 28px;
+  font-size: 0.875rem;
+}
+
+.colophon :focus-visible {
+  outline-color: var(--cal);
+}
+
+@media (max-width: 899px) {
+  .colophon {
+    grid-template-columns: 1fr;
+    padding-top: 52px;
+  }
+}
+
+/* ---------- 13. Motion ---------- */
+
+/* Few movements, each with a reason: a lamp comes on, a photograph is uncovered, a door opens.
+   Everything is visible by default and only waits when script is there to release it. */
+
+@keyframes window-brightens {
+  from {
+    opacity: 0.15;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Someone is home: the one lit window warms up once, slowly, and stays on. */
+  .cover__glow {
+    animation: window-brightens 5s cubic-bezier(0.4, 0, 0.2, 1) 600ms both;
+  }
+
+  .js .idea__photo picture {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1000ms var(--ease-out) 150ms;
+  }
+
+  .js .idea__photo.is-arrived picture {
+    clip-path: inset(0);
+  }
+
+  /* The door opens once and stays open. The leaves swing inward, away from the reader,
+     darkening as they turn from the light, and fold out of sight behind the jambs. */
+  .js .door__leaves {
+    display: block;
+  }
+
+  .js .door__leaf {
+    transition:
+      transform 1600ms var(--ease-swing) 300ms,
+      background-color 1600ms linear 300ms;
+  }
+
+  .js .keys__door.is-arrived .door__leaf {
+    background-color: #16263A;
+  }
+
+  .js .keys__door.is-arrived .door__leaf:first-child {
+    transform: rotateY(102deg);
+  }
+
+  .js .keys__door.is-arrived .door__leaf:last-child {
+    transform: rotateY(-102deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+
+  /* The thread is simply there, fully drawn; nothing is left dotted. */
+  .thread__ahead {
+    display: none;
+  }
+}

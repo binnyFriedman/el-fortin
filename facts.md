@@ -36,6 +36,8 @@ From LinkedIn as checked 2026-07-20, plus his own notes and voice recordings in 
 | Voice note, 2026-07-28       | At SAP (2021) he moved a product from discrete manufacturing into infrastructure & energy; that year a sale to “the largest gas company in the world” (his account, not independently checked). |
 | Voice note, 2026-07-28       | He locates the product on “the border between a hotel and an apartment”; cites demand for new-build flexible, fully furnished short stays in Riba-roja / Valencia.                              |
 | Family (Binny, 2026-09-09)   | Lives in Riba-roja with his wife and two children. Cleared for landing-page use.                                                                                                                 |
+| Israel (Binny, 2026-11-11)   | Grew up in Israel from age one until after his army service. Raised in Har Adar, near Jerusalem. Served as a combat soldier in the Paratroopers Brigade, Battalion 202. Moved to Argentina after the army; moved to Spain during the Covid period. Speaks Hebrew (voice notes, 2026-07-23 and 2026-07-28). Years not on file. **Cleared for public use, including the army service** (Binny, 2026-11-11, on his responsibility). |
+| Voice note, 2026-07-23       | His own account of his career (`assets/brand/uriel-voice-notes/my-story-2026-07-23.mp3`, machine transcript in `transcripts/`). Mechanical engineer. About 15 years in sales of engineering software, starting in Argentina. After Covid the family "decided to make a family change" and moved to Spain; at the same time he began the global SAP role (2021). He started the Puzol project alongside the SAP job. In August 2025 he "decided to go all in" and founded the company; he left SAP at the end of 2025 / start of 2026 and has worked only on residential development since (rental housing; he also names senior living). He says "Siemens, ANSYS and SAP" in the note; the LinkedIn wording in the rows above still governs: not an employee of Siemens. |
 
 
 Constructor named in materials: NODHOUSES. Architect on the visado plans: José Joaquín Pérez Redón, COACV 11.357. Interior designer: Sofia Martin. Partner logos on file: Enlaza / Enlaza Arquitectura, NODHOUSES, Sofia Martin.
@@ -216,6 +218,12 @@ buyer-specific contract, not whether the common draft contains one universal eur
 | Bank guarantee on the floor | **None.** No *aval bancario* on the floor.                                                                         |
 | Floor duration              | **As long as the contract — 15 years**, unless both sides end it earlier (Uriel, 2026-09-15).                      |
 | When payouts start          | When **operation starts**. No void / ramp-up gap after that.                                                       |
+
+**Update (Binny, 2026-11-17):**
+
+- **Denominator.** The 4% and the 8% are calculated on the apartment's unfurnished purchase price in Uriel's 2026-11-02 breakdown: **€216,148** (one-bedroom) and **€262,167** (two-bedroom). That is the "base price" (*מחיר הבסיס*), not the *Valor Publicado* table under Units. The floor is therefore **€8,646 / €10,487 a year**.
+- **Floor is after all deductions** ("אחרי ניכויים והכל"). Binny did not itemise the deductions. `site/numbers-he.html` reads this as after management fee, community fees, IBI and insurance, and before the owner's own income tax; that list is a reading of the statement, not Uriel's wording. Clause 11 of the draft management contract still puts *comunidad*, IBI and building insurance on the owner. Whether IVA and the IRNR withholding are inside "everything" is not stated.
+- **Exit.** The owner has a right to replace the operator and to leave the contract, and it will be written into the contract. Notice period, any penalty, and what happens to the floor on exit are not on file.
 
 
 ### Management fee (Uriel, 2026-09-07)

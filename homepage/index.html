@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Fortín · Contigo, todo el camino</title>
+  <meta name="description" content="Invertimos, encontramos, construimos y cuidamos. Contigo, todo el camino.">
+  <meta name="theme-color" content="#F3EDE3">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Marcellus&family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="preload" as="image" href="assets/img/portada-tejados.avif" type="image/avif" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <script>
+    // Motion and reveals only wait for script when script is really running.
+    // If main.js never reports ready, the page falls back to its static, fully visible state.
+    (function (root) {
+      root.classList.add('js');
+      setTimeout(function () {
+        if (!root.hasAttribute('data-ready')) root.classList.remove('js');
+      }, 4000);
+    })(document.documentElement);
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="masthead">
+    <a class="logo" href="#portada" aria-label="El Fortín, volver a la portada">
+      <!-- LOGO PLACEHOLDER: assets/img/logo-el-fortin.png is the existing El Fortín logo, unchanged.
+           It is a white PNG, so it is shown through a CSS mask to take the navy ink on the light page.
+           Replace with the client's SVG (same slot, same aspect ratio 350:100). -->
+      <span class="logo__mark"></span>
+    </a>
+
+    <nav class="menu" id="menu" aria-label="Principal">
+      <ul class="menu__list">
+        <li><a href="#capital">Capital</a></li>
+        <li><a href="#inmobiliaria">Inmobiliaria</a></li>
+        <li><a href="#desarrollo">Desarrollo</a></li>
+        <li><a href="#gestion">Gestión</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+
+    <p class="stage" data-stage>
+      <span class="visually-hidden">Página</span>
+      <span class="stage__count"><span data-stage-current>01</span> / 07</span>
+      <span class="stage__ticks" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+    </p>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>Menú</button>
+  </header>
+
+  <main id="contenido">
+    <!-- THE THREAD: one sandstone line from the cover to the wall. Drawn by assets/js/thread/thread.js. -->
+    <svg class="thread thread--page" data-thread-host="page" aria-hidden="true" focusable="false"></svg>
+
+    <!-- 01 · PORTADA -->
+    <section class="spread cover" id="portada" data-spread data-anchor="cover" aria-labelledby="portada-titulo">
+      <p class="kicker cover__kicker">El Fortín · España</p>
+
+      <h1 class="cover__title" id="portada-titulo">
+        <span>No te</span> <span>dejamos</span> <span class="cover__title-break">en la puerta.</span>
+      </h1>
+
+      <figure class="cover__figure" data-anchor="cover-door">
+        <div class="door cover__door">
+          <!-- PHOTO PLACEHOLDER (generated stand-in): Spanish rooftops at night, one window lit.
+               Replace with client photography; keep the lit window near 59% across, 52% down,
+               or move .cover__glow in home.css to wherever the new window sits. -->
+          <div class="cover__photo">
+            <picture>
+              <source srcset="assets/img/portada-tejados.avif" type="image/avif">
+              <img src="assets/img/portada-tejados.webp" width="864" height="1152" fetchpriority="high" decoding="async"
+                   alt="Tejados de un casco antiguo español de noche, con una sola ventana encendida.">
+            </picture>
+            <span class="cover__glow" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption class="plate-caption plate-caption--vertical">Foto provisional · Tejados al anochecer</figcaption>
+      </figure>
+
+      <!-- The same headline again in lime-wash, clipped to the door, so the masthead inverts where it crosses the photograph. -->
+      <div class="cover__inverse" aria-hidden="true">
+        <p class="cover__title">
+          <span>No te</span> <span>dejamos</span> <span class="cover__title-break">en la puerta.</span>
+        </p>
+      </div>
+
+      <p class="cover__sub" data-anchor="cover-sub">Invertimos, encontramos, construimos y cuidamos. Contigo, todo el camino.</p>
+    </section>
+
+    <!-- 02 · LA IDEA (Capital) -->
+    <section class="spread idea" id="capital" data-spread aria-labelledby="capital-cita">
+      <figure class="idea__photo plate" data-arrive>
+        <!-- PHOTO PLACEHOLDER (generated stand-in): hand on a wrought-iron balcony railing above a Spanish city at dusk. -->
+        <picture>
+          <source srcset="assets/img/capital-balcon.avif" type="image/avif">
+          <img src="assets/img/capital-balcon.webp" width="720" height="1280" loading="lazy" decoding="async"
+               alt="Una mano apoyada en la barandilla de hierro forjado de un balcón, sobre una ciudad española al atardecer.">
+        </picture>
+        <figcaption class="plate-caption">Foto provisional · Balcón al atardecer</figcaption>
+      </figure>
+
+      <div class="idea__text" data-anchor="idea-text">
+        <p class="chapter chapter--capital">01 · Capital</p>
+        <h2 class="idea__quote" id="capital-cita" data-anchor="idea-quote">“Quiero que mi dinero viva en España.”</h2>
+        <p class="body idea__body">Todo empieza con una idea. Te ayudamos a convertirla en una inversión con sentido, con números claros y con nombre y apellidos.</p>
+      </div>
+    </section>
+
+    <!-- 03 · LA BÚSQUEDA (Inmobiliaria) -->
+    <section class="spread search" id="inmobiliaria" data-spread aria-labelledby="inmobiliaria-titulo">
+      <div class="search__text">
+        <p class="chapter chapter--inmobiliaria">02 · Inmobiliaria</p>
+        <h2 class="search__title" id="inmobiliaria-titulo">Entre mil puertas, la tuya.</h2>
+        <p class="body">Buscamos, comparamos y negociamos por ti, hasta encontrar la que encaja.</p>
+      </div>
+
+      <!-- PHOTO PLACEHOLDERS (generated stand-ins): a contact sheet of six Spanish doors. Five dim on arrival, one stays lit. -->
+      <ul class="doors" role="list" data-arrive>
+        <li class="doors__item" data-anchor="door">
+          <figure>
+            <picture>
+              <source srcset="assets/img/puerta-madrid.avif" type="image/avif">
+              <img src="assets/img/puerta-madrid.webp" width="660" height="880" loading="lazy" decoding="async"
+                   alt="Portal de madera barnizada y forja de un edificio de viviendas de Madrid.">
+            </picture>
+            <figcaption class="plate-caption">Madrid · Portal</figcaption>
+          </figure>
+        </li>
+        <li class="doors__item" data-anchor="door">
+          <figure>
+            <picture>
+              <source srcset="assets/img/puerta-sevilla.avif" type="image/avif">
+              <img src="assets/img/puerta-sevilla.webp" width="660" height="880" loading="lazy" decoding="async"
+                   alt="Cancela de hierro forjado de un patio sevillano, con una fuente al fondo.">
+            </picture>
+            <figcaption class="plate-caption">Sevilla · Cancela</figcaption>
+          </figure>
+        </li>
+        <li class="doors__item" data-anchor="door">
+          <figure>
+            <picture>
+              <source srcset="assets/img/puerta-barcelona.avif" type="image/avif">
+              <img src="assets/img/puerta-barcelona.webp" width="660" height="880" loading="lazy" decoding="async"
+                   alt="Puerta modernista de madera tallada, hierro y vidrio emplomado en Barcelona.">
+            </picture>
+            <figcaption class="plate-caption">Barcelona · Modernista</figcaption>
+          </figure>
+        </li>
+        <li class="doors__item" data-anchor="door">
+          <figure>
+            <picture>
+              <source srcset="assets/img/puerta-euskadi.avif" type="image/avif">
+              <img src="assets/img/puerta-euskadi.webp" width="660" height="880" loading="lazy" decoding="async"
+                   alt="Puerta vasca de roble con clavos de hierro bajo un arco de piedra arenisca.">
+            </picture>
+            <figcaption class="plate-caption">Euskadi · Roble</figcaption>
+          </figure>
+        </li>
+        <li class="doors__item is-lit" data-anchor="door door-lit">
+          <figure>
+            <picture>
+              <source srcset="assets/img/puerta-valencia.avif" type="image/avif">
+              <img src="assets/img/puerta-valencia.webp" width="660" height="880" loading="lazy" decoding="async"
+                   alt="Puerta valenciana pintada de verde azulado, enmarcada en azulejos pintados a mano.">
+            </picture>
+            <figcaption class="plate-caption">Valencia · Azulejo</figcaption>
+          </figure>
+        </li>
+        <li class="doors__item" data-anchor="door">
+          <figure>
+            <picture>
+              <source srcset="assets/img/puerta-mallorca.avif" type="image/avif">
+              <img src="assets/img/puerta-mallorca.webp" width="660" height="880" loading="lazy" decoding="async"
+                   alt="Puerta mallorquina de persianas verdes en un muro de piedra de marés.">
+            </picture>
+            <figcaption class="plate-caption">Mallorca · Persiana</figcaption>
+          </figure>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 04 · LA OBRA (Desarrollo) -->
+    <section class="spread works" id="desarrollo" data-spread aria-labelledby="desarrollo-titulo">
+      <div class="works__text">
+        <p class="chapter chapter--desarrollo">03 · Desarrollo</p>
+        <p class="body works__body">Proyecto, licencias, obra y acabados. Una sola mano de principio a fin, y tú sabes en todo momento en qué punto estamos.</p>
+      </div>
+
+      <h2 class="works__title" id="desarrollo-titulo">
+        <span class="works__number" aria-hidden="true">03</span>
+        <span>Lo levantamos contigo.</span>
+      </h2>
+
+      <figure class="works__photo">
+        <!-- PHOTO PLACEHOLDERS (generated stand-ins): the same old Spanish flat before and after the works.
+             Both frames must share camera position so the slider lines up. -->
+        <div class="compare" data-compare data-anchor="compare" data-arrive="compare">
+          <picture class="compare__after">
+            <source srcset="assets/img/obra-despues.avif" type="image/avif">
+            <img src="assets/img/obra-despues.webp" width="1280" height="720" loading="lazy" decoding="async"
+                 alt="El mismo salón terminado: suelo hidráulico restaurado, techos altos y contraventanas de roble abiertas a la luz.">
+          </picture>
+          <picture class="compare__before">
+            <source srcset="assets/img/obra-antes.avif" type="image/avif">
+            <img src="assets/img/obra-antes.webp" width="1280" height="720" loading="lazy" decoding="async"
+                 alt="Salón de un piso antiguo antes de la obra: paredes desconchadas, polvo y escombros sobre el suelo hidráulico.">
+          </picture>
+          <span class="compare__divider" aria-hidden="true"></span>
+          <span class="compare__tag compare__tag--note">Foto provisional</span>
+          <span class="compare__tag compare__tag--before">Antes</span>
+          <span class="compare__tag compare__tag--after">Después</span>
+          <input class="compare__range" type="range" min="0" max="100" step="1" value="50"
+                 aria-label="Comparar el antes y el después de la obra" data-compare-range>
+          <span class="compare__grip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 7 4 12l5 5M15 7l5 5-5 5"/>
+            </svg>
+          </span>
+        </div>
+      </figure>
+
+      <!-- PHOTO PLACEHOLDERS (generated stand-ins): four material swatches. -->
+      <ul class="materials" role="list" aria-label="Materiales">
+        <li>
+          <picture>
+            <source srcset="assets/img/material-hidraulico.avif" type="image/avif">
+            <img src="assets/img/material-hidraulico.webp" width="800" height="250" loading="lazy" decoding="async" alt="">
+          </picture>
+          <span class="plate-caption">Baldosa hidráulica</span>
+        </li>
+        <li>
+          <picture>
+            <source srcset="assets/img/material-cal.avif" type="image/avif">
+            <img src="assets/img/material-cal.webp" width="800" height="250" loading="lazy" decoding="async" alt="">
+          </picture>
+          <span class="plate-caption">Estuco de cal</span>
+        </li>
+        <li>
+          <picture>
+            <source srcset="assets/img/material-roble.avif" type="image/avif">
+            <img src="assets/img/material-roble.webp" width="800" height="250" loading="lazy" decoding="async" alt="">
+          </picture>
+          <span class="plate-caption">Roble</span>
+        </li>
+        <li>
+          <picture>
+            <source srcset="assets/img/material-barro.avif" type="image/avif">
+            <img src="assets/img/material-barro.webp" width="800" height="250" loading="lazy" decoding="async" alt="">
+          </picture>
+          <span class="plate-caption">Barro cocido</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 05 · LAS LLAVES -->
+    <section class="spread keys" id="llaves" data-spread aria-labelledby="llaves-titulo">
+      <figure class="keys__figure">
+        <div class="door keys__door" data-anchor="keys-door" data-arrive>
+          <!-- PHOTO PLACEHOLDER (generated stand-in): one hand passing a set of keys to another.
+               Replace with client photography; keep the keys near 57% across, 50% down so the thread still closes around them. -->
+          <picture>
+            <source srcset="assets/img/llaves-manos.avif" type="image/avif">
+            <img src="assets/img/llaves-manos.webp" width="864" height="1152" loading="lazy" decoding="async"
+                 alt="Primer plano de una mano que entrega un juego de llaves a otra mano abierta.">
+          </picture>
+          <!-- The two leaves of the door. They stand closed over the photograph and swing open once, on arrival. -->
+          <span class="door__leaves" aria-hidden="true">
+            <span class="door__leaf"></span>
+            <span class="door__leaf"></span>
+          </span>
+        </div>
+        <figcaption class="plate-caption plate-caption--vertical">Foto provisional · La entrega</figcaption>
+      </figure>
+
+      <h2 class="keys__line" id="llaves-titulo">El día que cambia todo.</h2>
+    </section>
+
+    <!-- 06 · DESPUÉS (Gestión) -->
+    <section class="spread after" id="gestion" data-spread data-seasons aria-labelledby="gestion-titulo">
+      <!-- One snap stop per season, used only where the stage is pinned (wide screens). -->
+      <span class="after__stop" style="--stop: 0"></span>
+      <span class="after__stop" style="--stop: 1"></span>
+      <span class="after__stop" style="--stop: 2"></span>
+      <span class="after__stop" style="--stop: 3"></span>
+
+      <div class="after__stage" data-seasons-stage>
+        <svg class="thread thread--stage" data-thread-host="stage" aria-hidden="true" focusable="false"></svg>
+
+        <div class="after__text">
+          <p class="chapter chapter--gestion">04 · Gestión</p>
+          <h2 class="after__title" id="gestion-titulo">Y seguimos aquí. Años después.</h2>
+          <p class="body">Inquilinos, mantenimiento, cobros y cuidado del día a día. Tu inversión sigue en buenas manos mucho después de la firma.</p>
+        </div>
+
+        <!-- PHOTO PLACEHOLDERS (generated stand-ins): the same window across four seasons. Keep the framing identical between them. -->
+        <div class="after__viewport" data-seasons-viewport data-anchor="seasons"
+             role="region" aria-label="La misma ventana en las cuatro estaciones" tabindex="0">
+          <ol class="seasons" role="list" data-seasons-strip>
+            <li class="seasons__page is-current">
+              <figure>
+                <picture>
+                  <source srcset="assets/img/ventana-primavera.avif" type="image/avif">
+                  <img src="assets/img/ventana-primavera.webp" width="864" height="1152" loading="lazy" decoding="async"
+                       alt="La ventana en primavera: geranios en flor, la cortina al aire y un brazo regando las plantas.">
+                </picture>
+                <figcaption class="plate-caption">Primavera</figcaption>
+              </figure>
+            </li>
+            <li class="seasons__page">
+              <figure>
+                <picture>
+                  <source srcset="assets/img/ventana-verano.avif" type="image/avif">
+                  <img src="assets/img/ventana-verano.webp" width="864" height="1152" loading="lazy" decoding="async"
+                       alt="La misma ventana en verano: sol de mediodía, geranios cargados de flor y una toalla tendida en la barandilla.">
+                </picture>
+                <figcaption class="plate-caption">Verano</figcaption>
+              </figure>
+            </li>
+            <li class="seasons__page">
+              <figure>
+                <picture>
+                  <source srcset="assets/img/ventana-otono.avif" type="image/avif">
+                  <img src="assets/img/ventana-otono.webp" width="864" height="1152" loading="lazy" decoding="async"
+                       alt="La misma ventana en otoño: luz dorada, hojas secas y alguien leyendo de espaldas junto a una lámpara.">
+                </picture>
+                <figcaption class="plate-caption">Otoño</figcaption>
+              </figure>
+            </li>
+            <li class="seasons__page">
+              <figure>
+                <picture>
+                  <source srcset="assets/img/ventana-invierno.avif" type="image/avif">
+                  <img src="assets/img/ventana-invierno.webp" width="864" height="1152" loading="lazy" decoding="async"
+                       alt="La misma ventana en invierno: cristales empañados, luces cálidas dentro y una mano corriendo la cortina.">
+                </picture>
+                <figcaption class="plate-caption">Invierno</figcaption>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · LA MURALLA -->
+    <section class="spread wall" id="muralla" data-spread aria-labelledby="muralla-titulo">
+      <ol class="index" role="list" aria-label="Las cuatro empresas de El Fortín">
+        <li class="index__row chapter--capital">
+          <a href="#capital">
+            <span class="index__number">01</span>
+            <span class="index__name">El Fortín Capital</span>
+            <span class="index__role">Invertimos</span>
+          </a>
+        </li>
+        <li class="index__row chapter--inmobiliaria">
+          <a href="#inmobiliaria">
+            <span class="index__number">02</span>
+            <span class="index__name">El Fortín Inmobiliaria</span>
+            <span class="index__role">Encontramos</span>
+          </a>
+        </li>
+        <li class="index__row chapter--desarrollo">
+          <a href="#desarrollo">
+            <span class="index__number">03</span>
+            <span class="index__name">El Fortín Desarrollo</span>
+            <span class="index__role">Construimos</span>
+          </a>
+        </li>
+        <li class="index__row chapter--gestion">
+          <a href="#gestion">
+            <span class="index__number">04</span>
+            <span class="index__name">El Fortín Gestión</span>
+            <span class="index__role">Cuidamos</span>
+          </a>
+        </li>
+      </ol>
+
+      <!-- The thread returns here as the battlement line and ends at the logo. -->
+      <div class="wall__line" data-anchor="wall-line">
+        <!-- LOGO PLACEHOLDER: same unchanged logo file as the header. Replace with the client's SVG. -->
+        <span class="logo__mark wall__logo" role="img" aria-label="El Fortín" data-anchor="wall-logo"></span>
+      </div>
+
+      <div class="wall__close">
+        <h2 class="wall__closing" id="muralla-titulo">Contigo, todo el camino.</h2>
+        <a class="button" href="#contacto">
+          Empecemos
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16M14 6l6 6-6 6"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon" id="contacto">
+    <!-- LOGO PLACEHOLDER: the unchanged white logo on navy. Replace with the client's SVG. -->
+    <img class="colophon__logo" src="assets/img/logo-el-fortin.png" width="350" height="100" loading="lazy" decoding="async" alt="El Fortín">
+
+    <nav aria-label="Empresas del grupo">
+      <p class="kicker">El grupo</p>
+      <ul class="colophon__list" role="list">
+        <li><a href="#capital">El Fortín Capital</a></li>
+        <li><a href="#inmobiliaria">El Fortín Inmobiliaria</a></li>
+        <li><a href="#desarrollo">El Fortín Desarrollo</a></li>
+        <li><a href="#gestion">El Fortín Gestión</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <p class="kicker">Contacto</p>
+      <!-- CONTACT PLACEHOLDER: replace both lines with the real address and phone, as links. -->
+      <ul class="colophon__list" role="list">
+        <li class="colophon__placeholder">Correo electrónico por confirmar</li>
+        <li class="colophon__placeholder">Teléfono por confirmar</li>
+      </ul>
+    </div>
+
+    <p class="colophon__note">Las fotografías de esta página son provisionales y se sustituirán por fotografía propia.</p>
+  </footer>
+
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

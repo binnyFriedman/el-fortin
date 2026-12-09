@@ -354,6 +354,51 @@
         ],
         "createdAt": "2026-11-11T09:51:20.484Z",
         "reason": "inherits shared desk.css component padding; plan forbids editing desk.css"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "site/numbers-he.html"
+        ],
+        "createdAt": "2026-11-17T09:22:02.413Z",
+        "reason": "Agent: pre-write scan cannot resolve the linked assets/numbers.css, so headings read unstyled; the stylesheet sets h1 clamp(2.375-3.5rem), h2 clamp(1.625-2rem), h3 1.25rem, body 1.0625rem. Same exception already recorded for site/sheet.html and the desk pages"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tools/deal-lab/deal-lab.html"
+        ],
+        "createdAt": "2026-11-17T10:02:30.483Z",
+        "reason": "Agent: pre-write scan cannot resolve linked deal-lab.css; actual scale h1 clamp(30-44px), h2 22px, h3 16px, body 15px, kpi 30px"
+      },
+      {
+        "rule": "monotonous-spacing",
+        "value": "*",
+        "files": [
+          "tools/deal-lab/deal-lab.html"
+        ],
+        "createdAt": "2026-11-17T10:02:30.501Z",
+        "reason": "Agent: internal analysis tool uses deliberate dense rhythm: 34px section gaps, 28px layout gap, 14-18px panel padding, 7-12px control gaps; repeated 14px is grid sibling gap"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "homepage/index.html"
+        ],
+        "createdAt": "2026-11-24T17:32:01.449Z",
+        "reason": "Agent: pre-write scan cannot resolve the clamp()/min() display sizes in the linked assets/css/home.css, so headings read unstyled; actual scale is h1 56-160px, h2 34-88px, body 17-19px, labels 11-12px. Same false positive already recorded for the site/ pages."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "ad-board/index.html"
+        ],
+        "createdAt": "2026-12-09T11:22:57.717Z",
+        "reason": "Ad art cards are full-bleed type with 7% padding set in board.css. Removing Set 02 did not change that layout."
       }
     ]
   }

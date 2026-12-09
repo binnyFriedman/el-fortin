@@ -1,0 +1,173 @@
+{
+  "title": "El Fortín homepage: choose the visual world",
+  "question": "The brief pins palette, type, the seven spreads, the thread and the door mask. What is still open is what kind of printed object this is and how the thread behaves. The roll assigned La etapa. Keep it, take the alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "La etapa",
+      "kicker": "THE ROLL",
+      "lineage": "Printed walking guides and stage maps of the Spanish caminos",
+      "thesis": "The feature is laid out as one walked route: the thread is the path, each spread is a stage, and the wall is where you arrive.",
+      "palette": ["#F3EDE3", "#293F5B", "#A6835F", "#97AAB9", "#A85A3C", "#5B6248"],
+      "materials": ["lime-wash paper", "inked route line", "waymark nodes", "documentary photo plates"],
+      "viewport": "Cal sheet. The night rooftop fills an arched door almost the full height, right of centre. The headline crosses the door's left edge at masthead scale. The thread starts on the threshold and leaves by the bottom edge; a seven-tick stage strip sits in the header.",
+      "risk": "A route metaphor can drift toward travel brochure if the waymarks get decorative.",
+      "raised": [
+        { "from": "challenger-segment", "raise": "The unwalked route is printed too: a faint dotted track ahead, inked solid only behind you. The five dim doors use the same unlit state." },
+        { "from": "challenger-ink", "raise": "The thread is one physically continuous line from cover to wall, with slack and tension, never restarted per section." },
+        { "from": "challenger-ikebana", "raise": "Emptiness is measured: every spread keeps one charged blank zone the thread crosses alone, and spread 05 is almost only that." },
+        { "from": "challenger-plate", "raise": "Every photograph is a ruled plate with a caption beneath it, so provisional images are labelled honestly by design." },
+        { "from": "challenger-accretion", "raise": "Thresholds are irreversible: the door opens once and stays open." },
+        { "from": "challenger-emigre", "raise": "One display face at poster scale, three sizes per spread, the largest allowed to cross the picture edge." }
+      ],
+      "comp": ".impeccable/mocks/decision/assigned.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          { "label": "logo", "x": 0, "y": 0, "w": 2, "h": 1 },
+          { "label": "stage strip 01 / 07", "x": 8, "y": 0, "w": 4, "h": 1 },
+          { "label": "kicker", "x": 1, "y": 2, "w": 3, "h": 1 },
+          { "label": "arched door: night rooftop", "x": 6, "y": 1, "w": 4, "h": 8, "accent": true },
+          { "label": "No te dejamos en la puerta.", "x": 1, "y": 4, "w": 8, "h": 3 },
+          { "label": "sub", "x": 1, "y": 8, "w": 3, "h": 1 },
+          { "label": "thread leaves the threshold", "x": 7, "y": 9, "w": 2, "h": 1, "accent": true }
+        ]
+      }
+    },
+    {
+      "id": "model-pick",
+      "label": "El hilo cosido",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Thread-sewn magazines, and the escritura a Spanish notary binds with thread and seal",
+      "thesis": "The page is a sewn magazine: the sandstone thread is the binding stitch, living in the fold and leaving it only to do work.",
+      "palette": ["#F3EDE3", "#293F5B", "#A6835F", "#97AAB9", "#A85A3C", "#5B6248"],
+      "materials": ["uncoated paper", "centre fold", "binding stitch", "folios and running heads"],
+      "viewport": "A two-page sheet with a soft centre fold. Left page: kicker and the headline, which runs across the fold. Right page: the arched door holding the night rooftop. The thread is stitched down the gutter and pulls free at the bottom edge.",
+      "risk": "Closest to the brief's literal reading, and hairline editorial with mono labels is the look most runs land on.",
+      "comp": ".impeccable/mocks/decision/model-pick.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          { "label": "running head", "x": 0, "y": 0, "w": 6, "h": 1 },
+          { "label": "menu · 01 / 07", "x": 6, "y": 0, "w": 6, "h": 1 },
+          { "label": "left page: kicker", "x": 1, "y": 2, "w": 4, "h": 1 },
+          { "label": "No te dejamos en la puerta.", "x": 1, "y": 3, "w": 8, "h": 4 },
+          { "label": "fold + stitch", "x": 6, "y": 1, "w": 1, "h": 9, "accent": true },
+          { "label": "right page: arched door", "x": 7, "y": 1, "w": 4, "h": 8 },
+          { "label": "folio", "x": 0, "y": 9, "w": 1, "h": 1 }
+        ]
+      }
+    },
+    {
+      "id": "challenger-ikebana",
+      "label": "Tokonoma alcove",
+      "verdict": "declined",
+      "lineage": "Ikebana arrangement in a plaster alcove",
+      "thesis": "One branch, three flowers, and emptiness doing the work.",
+      "palette": ["#E9E4DA", "#6B6257", "#3F5C8C", "#3A3A36"],
+      "materials": ["pale plaster", "weathered pine"],
+      "viewport": "One object held off-centre on blank plaster.",
+      "case": "Carries the calm, but a Spanish investor does not recognise themselves in a Japanese alcove, and it says nothing about four companies.",
+      "risk": "Reads as borrowed serenity.",
+      "kept": "Measured emptiness: every spread keeps one charged blank zone.",
+      "hero": "https://impeccable.style/worlds/cards/growth-metamorphosis-branching-ikebana-ma-arrangement-hero.webp"
+    },
+    {
+      "id": "challenger-plate",
+      "label": "Portrait plate",
+      "verdict": "declined",
+      "lineage": "Sapeur studio portrait plates with ruled captions",
+      "thesis": "A figure on a flat backdrop, every label named beneath the frame.",
+      "palette": ["#C9A227", "#7A1F3D", "#1F5E5B", "#F1E9DA"],
+      "materials": ["painted backdrop", "ruled caption"],
+      "viewport": "A full-length plate with a caption rule under it.",
+      "case": "A posed portrait series is the opposite of the brief's partial, unposed people.",
+      "risk": "Turns the journey into a lookbook.",
+      "kept": "Every photograph is a ruled plate with a caption that names it.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-sapeur-portrait-plate-hero.webp"
+    },
+    {
+      "id": "challenger-segment",
+      "label": "Seven-segment display",
+      "verdict": "declined",
+      "lineage": "Bedside clocks and price totems",
+      "thesis": "One mask of cells where the unlit segments are designed too.",
+      "palette": ["#0E0E0E", "#E0261B", "#F2A900", "#2B1210"],
+      "materials": ["LED segments", "ghost cells"],
+      "viewport": "Four red digits on matte black.",
+      "case": "An instrument panel is the dashboard feeling the brief rules out.",
+      "risk": "Cold and numeric where the brief forbids invented numbers.",
+      "kept": "Absence is drawn on purpose: the route ahead and the dim doors are designed states.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-seven-segment-alarm-clock-hero.webp"
+    },
+    {
+      "id": "challenger-ink",
+      "label": "Suminagashi basin",
+      "verdict": "declined",
+      "lineage": "Marbled ink floating on water",
+      "thesis": "The page as a liquid surface that obeys real fluid law.",
+      "palette": ["#F4F1EA", "#1D2B4F", "#2A2A2A", "#9AA0A6"],
+      "materials": ["ink on water", "GPU fluid"],
+      "viewport": "A basin of marbled indigo answering the pointer.",
+      "case": "A full-page fluid simulation breaks the brief's limit of Three.js in two places.",
+      "risk": "Spectacle over a story about trust.",
+      "kept": "Physical honesty: the thread is one continuous line with real slack and tension.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-fluid-ink-basin-hero.webp"
+    },
+    {
+      "id": "challenger-emigre",
+      "label": "Bitmap specimen",
+      "verdict": "declined",
+      "lineage": "Emigre bitmap type specimens",
+      "thesis": "Coarse pixel letterforms set proudly at poster scale.",
+      "palette": ["#F5F3EE", "#111111", "#FF4F00"],
+      "materials": ["newsprint", "halftone"],
+      "viewport": "A pixel headline towering over justified columns.",
+      "case": "Pixel type replaces the pinned Marcellus and reads tech, not warm and heavy.",
+      "risk": "Irony where the brief wants sincerity.",
+      "kept": "Poster-scale courage: one face, few sizes, the largest crosses the picture edge.",
+      "hero": "https://impeccable.style/worlds/cards/emigre-bitmap-specimen-hero.webp"
+    },
+    {
+      "id": "challenger-accretion",
+      "label": "Accretion disk",
+      "verdict": "declined",
+      "lineage": "Black-hole horizon visualisations",
+      "thesis": "Matter crossing a threshold it cannot recross.",
+      "palette": ["#000000", "#BFD7FF", "#C2452D", "#D9A441"],
+      "materials": ["void black", "bent light"],
+      "viewport": "A bright disk folding over an unmarked black centre.",
+      "case": "Cosmic scale is the wrong register for a boutique Spanish group.",
+      "risk": "Awe without warmth.",
+      "kept": "Irreversible thresholds: the door opens once and stays open.",
+      "hero": "https://impeccable.style/worlds/cards/galaxies-nebulae-deep-time-accretion-disk-threshold-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": true },
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "The real-estate group homepage everyone ships: full-bleed hero, four service blocks, contact band.",
+    "palette": ["#F3EDE3", "#293F5B", "#A6835F"],
+    "materials": ["full-bleed photography", "four-column services row"],
+    "viewport": "A wide rooftop photo with the headline and one button on it, the four companies in a row below.",
+    "risk": "Indistinguishable from the competition by design, and it drops the seven-spread journey.",
+    "comp": ".impeccable/mocks/decision/canon.webp",
+    "wireframe": {
+      "cols": 12,
+      "rows": 10,
+      "regions": [
+        { "label": "nav", "x": 0, "y": 0, "w": 12, "h": 1 },
+        { "label": "full-bleed hero photo + headline + button", "x": 0, "y": 1, "w": 12, "h": 6, "accent": true },
+        { "label": "Capital", "x": 0, "y": 7, "w": 3, "h": 3 },
+        { "label": "Inmobiliaria", "x": 3, "y": 7, "w": 3, "h": 3 },
+        { "label": "Desarrollo", "x": 6, "y": 7, "w": 3, "h": 3 },
+        { "label": "Gestión", "x": 9, "y": 7, "w": 3, "h": 3 }
+      ]
+    }
+  },
+  "steer": true
+}

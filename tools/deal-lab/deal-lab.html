@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>מעבדת העסקה · אל פורטין (פנימי)</title>
+  <link rel="icon" type="image/png" href="../../site/assets/favicon.png" />
+  <link rel="stylesheet" href="deal-lab.css?v=2" />
+</head>
+<body>
+  <div class="page">
+    <div class="internal-banner">
+      <span>פנימי בלבד — לך ולאוריאל</span>
+      <small>הקובץ נמצא מחוץ ל־site/ בכוונה, כדי שלא יעלה לאתר הציבורי. אין לשלוח את הקישור לקונים.</small>
+    </div>
+
+    <header class="masthead">
+      <div>
+        <img src="../../site/assets/logo.png" width="350" height="100" alt="El Fortín" />
+        <h1>מעבדת העסקה</h1>
+        <p class="lede">
+          מבט של משקיע מנוסה: לא הסכומים, אלא <b>המשוואה</b>. כל שורה היא יחס להון, לבסיס או לברוטו.
+          סכום שאינו נגזר מגודל ההשקעה — עלות קבועה, מימון קבוע, רזרבה — מסומן בבירור כקבוע,
+          כי הוא שובר את הסקייל כשמשנים מחיר או מספר דירות.
+        </p>
+        <div class="legend" aria-label="מקרא מקורות">
+          <span class="tag tag--fact">נתון מהתיק</span>
+          <span class="tag tag--assumption">הנחת מודל — אפשר לשנות</span>
+          <span class="tag tag--open">פתוח / לא בתיק</span>
+          <span class="tag tag--dev">צד יזם</span>
+          <span class="tag tag--buyer">צד קונה</span>
+          <span class="tag tag--fixed">סכום קבוע — לא נגזר מההשקעה</span>
+        </div>
+      </div>
+    </header>
+
+
+    <nav class="chapters" aria-label="פרקי הניתוח">
+      <span class="chapters__label">קראו פרק אחד בכל פעם:</span>
+      <button type="button" class="preset is-active" data-show="all">הכול</button>
+      <button type="button" class="preset" data-show="s-snapshot">תמונת מצב</button>
+      <button type="button" class="preset" data-show="s-dev">צד יזם</button>
+      <button type="button" class="preset" data-show="s-ops">תפעול</button>
+      <button type="button" class="preset" data-show="s-buyer">צד קונה</button>
+      <button type="button" class="preset" data-show="s-compare">השוואה</button>
+      <button type="button" class="preset" data-show="s-ownership">בעלות</button>
+      <button type="button" class="preset" data-show="s-market">נתונים סביבתיים</button>
+      <button type="button" class="preset" data-show="s-levers">רגישויות</button>
+      <button type="button" class="preset" data-show="s-open">מה עוד פתוח</button>
+    </nav>
+
+    <div class="layout">
+      <aside class="controls" aria-label="מנופי העסקה">
+        <div class="controls__head">
+          <h2>המנופים</h2>
+          <p>כל שינוי מחשב מחדש את כל הדף.</p>
+        </div>
+
+        <section class="control-group" aria-labelledby="cg-price">
+          <h3 id="cg-price">מחיר ומכירה</h3>
+          <div class="control">
+            <div class="control__top"><label for="priceAdj">שינוי במחיר הבסיס</label><output id="priceAdjOut" for="priceAdj">0%</output></div>
+            <input type="range" id="priceAdj" data-key="priceAdj" min="-30" max="15" step="1" value="0" />
+            <small>מחירי all-in נגזרים ממנו באותו יחס מסים/ריהוט כמו היום. ‎−13%‎ בערך שווה לירידה למחירי ה־Valor Publicado.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="unitsSold">דירות מכורות מתוך 10</label><output id="unitsSoldOut" for="unitsSold">10</output></div>
+            <input type="range" id="unitsSold" data-key="unitsSold" min="1" max="10" step="1" value="10" />
+            <small>העלויות מחושבות על כל הפרויקט גם אם לא הכול נמכר.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="constructionAdj">שינוי בעלות הבנייה והפרויקט</label><output id="constructionAdjOut" for="constructionAdj">0%</output></div>
+            <input type="range" id="constructionAdj" data-key="constructionAdj" min="-10" max="35" step="1" value="0" />
+          </div>
+        </section>
+
+        <section class="control-group control-group--fixed" aria-labelledby="cg-fixed-dev">
+          <h3 id="cg-fixed-dev">סכומים קבועים — צד יזם</h3>
+          <div class="control">
+            <label for="financingCost">עלות מימון כוללת (€) — לא נגזרת ממחיר המכירה</label>
+            <input type="number" id="financingCost" data-key="financingCost" min="0" step="1000" value="237056" />
+            <small>לא זזה אוטומטית עם מחיר המכירה. ב־workbook: שורת 15% מול סה״כ שחושב ב־11.5%.</small>
+          </div>
+        </section>
+
+        <section class="control-group" aria-labelledby="cg-pay">
+          <h3 id="cg-pay">לוח תשלומים ומימון הקונים</h3>
+          <div class="control">
+            <div class="control__top"><label for="preDeedPct">אחוז שמשולם לפני השטר</label><output id="preDeedPctOut" for="preDeedPct">75%</output></div>
+            <input type="range" id="preDeedPct" data-key="preDeedPct" min="0" max="100" step="5" value="75" />
+            <small>היום: 25/25/25 לפני השטר ו־25% אצל הנוטריון. זה הכסף שמממן את היזם — וסיכון הקונה.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="finRate">ריבית מימון חלופית ליזם</label><output id="finRateOut" for="finRate">7%</output></div>
+            <input type="range" id="finRate" data-key="finRate" min="0" max="15" step="0.5" value="7" />
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="prepayYears">זמן ממוצע שהכסף המוקדם אצל היזם (שנים)</label><output id="prepayYearsOut" for="prepayYears">1.0</output></div>
+            <input type="range" id="prepayYears" data-key="prepayYears" min="0" max="3" step="0.25" value="1" />
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="buyerComp">פיצוי/הנחה לקונה על תשלום מוקדם (שנתי)</label><output id="buyerCompOut" for="buyerComp">0%</output></div>
+            <input type="range" id="buyerComp" data-key="buyerComp" min="0" max="8" step="0.25" value="0" />
+            <small>מנוף להעברת ערך: עולה ליזם, ונותן לקונה סיבה לשלם מוקדם. בהנחת מחיר זה גם לא הכנסה חייבת אצל הקונה.</small>
+          </div>
+        </section>
+
+        <section class="control-group" aria-labelledby="cg-ops">
+          <h3 id="cg-ops">תפעול שנתי</h3>
+          <div class="presets" role="group" aria-label="תרחישי הכנסה מוכנים">
+            <button type="button" class="preset" data-preset="evidenced">ראיות 4.2%</button>
+            <button type="button" class="preset" data-preset="longWorkbook">ארוך־טווח 4.6%</button>
+            <button type="button" class="preset is-active" data-preset="mixed">תמהיל 7.9%</button>
+            <button type="button" class="preset" data-preset="tour80">תיירות 12.1%</button>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="grossYieldPct">ברוטו שנתי כ־% מההון all-in של הבניין</label><output id="grossYieldPctOut" for="grossYieldPct">7.9%</output></div>
+            <input type="range" id="grossYieldPct" data-key="grossYieldPct" min="2" max="16" step="0.1" value="7.9" />
+            <small>זו הכניסה למשוואה: G / Capital. הכל מתחת נגזר ממנה. התרחישים המוכנים הם אותם ברוטו מה־workbook, כשיעור מההון.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="opexPct">עלויות תפעול משתנות מהברוטו</label><output id="opexPctOut" for="opexPct">6%</output></div>
+            <input type="range" id="opexPct" data-key="opexPct" min="0" max="45" step="1" value="6" />
+            <small>6% זה מה שיוצא מה־workbook (ניקיון, חשמל/מים, ביטוח). זה כנראה נמוך מדי לחיים האמיתיים.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="feePct">דמי מפעיל מהברוטו (משוקלל)</label><output id="feePctOut" for="feePct">12%</output></div>
+            <input type="range" id="feePct" data-key="feePct" min="0" max="25" step="0.5" value="12" />
+            <small>בתיק: 8% ארוך־טווח · 10% בינוני · 15% תיירות, לפי מה שרץ באותו חודש.</small>
+          </div>
+        </section>
+
+        <section class="control-group control-group--fixed" aria-labelledby="cg-fixed-ops">
+          <h3 id="cg-fixed-ops">סכום קבוע — תפעול</h3>
+          <div class="control">
+            <label for="fixedCosts">עלויות קבועות לבניין לשנה (€) — לא נגזרות מההון</label>
+            <input type="number" id="fixedCosts" data-key="fixedCosts" min="0" step="1000" value="30000" />
+            <small>צוות, פלטפורמות, תחזוקה, ועד, IBI, ביטוח, רזרבה. כשההון יורד — השיעור שלו עולה. לא מפורט בתיק.</small>
+          </div>
+        </section>
+
+        <section class="control-group" aria-labelledby="cg-split">
+          <h3 id="cg-split">חלוקה בין בעלים למפעיל</h3>
+          <div class="control">
+            <div class="control__top"><label for="floorPct">רצפת בעלים ממחיר הבסיס</label><output id="floorPctOut" for="floorPct">4.0%</output></div>
+            <input type="range" id="floorPct" data-key="floorPct" min="0" max="7" step="0.25" value="4" />
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="excessToOwners">חלק הבעלים בעודף מעל הרצפה</label><output id="excessToOwnersOut" for="excessToOwners">100%</output></div>
+            <input type="range" id="excessToOwners" data-key="excessToOwners" min="0" max="100" step="5" value="100" />
+            <small><span class="tag tag--open">פתוח</span> האחוז המשתנה בסעיף 9 של טיוטת החוזה עדיין ריק (XXXX%).</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="contractYears">שנות חוזה / אופק חישוב</label><output id="contractYearsOut" for="contractYears">15</output></div>
+            <input type="range" id="contractYears" data-key="contractYears" min="5" max="25" step="1" value="15" />
+          </div>
+        </section>
+
+        <section class="control-group" aria-labelledby="cg-buyer">
+          <h3 id="cg-buyer">הנחות קונה ויציאה</h3>
+          <div class="control">
+            <span class="control__label">סוג הדירה לבדיקת הקונה</span>
+            <div class="presets" role="group" aria-label="סוג דירה">
+              <button type="button" class="preset is-active" data-unit="small">חדר שינה אחד</button>
+              <button type="button" class="preset" data-unit="large">שני חדרי שינה</button>
+            </div>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="buyerTax">מס אפקטיבי על השכירות אצל הקונה</label><output id="buyerTaxOut" for="buyerTax">15%</output></div>
+            <input type="range" id="buyerTax" data-key="buyerTax" min="0" max="50" step="1" value="15" />
+            <small>מספר גנרי לניתוח פנימי בלבד. בפועל זה תלוי מדינת תושבות, פחת וזיכויים.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="appreciation">שינוי שנתי בערך הדירה</label><output id="appreciationOut" for="appreciation">0%</output></div>
+            <input type="range" id="appreciation" data-key="appreciation" min="-3" max="7" step="0.25" value="0" />
+            <small>תרחיש פנימי בלבד. לא לפרסום, לא להבטחה.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="sellingCost">עלות מכירה ביציאה</label><output id="sellingCostOut" for="sellingCost">3%</output></div>
+            <input type="range" id="sellingCost" data-key="sellingCost" min="0" max="10" step="0.5" value="3" />
+          </div>
+        </section>
+
+        
+        <section class="control-group" aria-labelledby="cg-alt">
+          <h3 id="cg-alt">חלופות להשוואה</h3>
+          <div class="control">
+            <div class="control__top"><label for="oldPriceM2">דירה ישנה באזור מבוקש — מחיר למ"ר פרטי</label><output id="oldPriceM2Out" for="oldPriceM2">€2,800</output></div>
+            <input type="range" id="oldPriceM2" data-key="oldPriceM2" min="1500" max="4500" step="50" value="2800" />
+            <small>השוואה: ממוצע ולנסיה העיר €3,469 למ"ר (Idealista, אוג' 2026). ישן טוב באזור מבוקש יושב בדרך כלל מתחת לממוצע העיר ומעל ממוצע ריבה־רוחה (€1,901).</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="oldSize">גודל הדירה הישנה (מ"ר פרטי)</label><output id="oldSizeOut" for="oldSize">70</output></div>
+            <input type="range" id="oldSize" data-key="oldSize" min="45" max="110" step="1" value="70" />
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="oldRenoM2">שיפוץ לדירה הישנה, למ"ר</label><output id="oldRenoM2Out" for="oldRenoM2">€550</output></div>
+            <input type="range" id="oldRenoM2" data-key="oldRenoM2" min="0" max="1300" step="25" value="550" />
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="oldGrossYield">ברוטו שנתי — ישנה, כ־% מההשקעה בה</label><output id="oldGrossYieldOut" for="oldGrossYield">5.1%</output></div>
+            <input type="range" id="oldGrossYield" data-key="oldGrossYield" min="2" max="14" step="0.1" value="5.1" />
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="newPriceM2">דירה חדשה באזור — מחיר למ"ר בנוי</label><output id="newPriceM2Out" for="newPriceM2">€3,300</output></div>
+            <input type="range" id="newPriceM2" data-key="newPriceM2" min="2200" max="5000" step="50" value="3300" />
+            <small>דירות חדשות בספרד נמכרות בדרך כלל לפי מ"ר בנוי, שכולל כבר חלק יחסי במשותף — אבל לא בריכה פרטית של בניין מלונאי.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="newSize">גודל הדירה החדשה (מ"ר בנוי)</label><output id="newSizeOut" for="newSize">75</output></div>
+            <input type="range" id="newSize" data-key="newSize" min="55" max="110" step="1" value="75" />
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="newGrossYield">ברוטו שנתי — חדשה, כ־% מההשקעה בה</label><output id="newGrossYieldOut" for="newGrossYield">5.3%</output></div>
+            <input type="range" id="newGrossYield" data-key="newGrossYield" min="2" max="14" step="0.1" value="5.3" />
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="altFeePct">דמי מפעיל חיצוני בחלופות</label><output id="altFeePctOut" for="altFeePct">20%</output></div>
+            <input type="range" id="altFeePct" data-key="altFeePct" min="8" max="35" step="1" value="20" />
+            <small>מפעיל Airbnb/בינוני חיצוני גובה בדרך כלל יותר ממפעיל שהוא גם היזם של כל הבניין. זו הנחה — לשנות לפי הצעות אמיתיות.</small>
+          </div>
+          <div class="control">
+            <div class="control__top"><label for="altCostPct">עלויות תפעול בחלופות, מהברוטו</label><output id="altCostPctOut" for="altCostPct">22%</output></div>
+            <input type="range" id="altCostPct" data-key="altCostPct" min="0" max="50" step="1" value="22" />
+          </div>
+        </section>
+
+        <section class="control-group control-group--fixed" aria-labelledby="cg-fixed-alt">
+          <h3 id="cg-fixed-alt">סכום קבוע — חלופות</h3>
+          <div class="control">
+            <label for="altFixed">עלויות קבועות שנתיות לדירה בחלופות (€)</label>
+            <input type="number" id="altFixed" data-key="altFixed" min="0" step="250" value="3600" />
+            <small>ועד, IBI, ביטוח, תחזוקה ורזרבה. לא נגזר מההשקעה — בדירה ישנה הרזרבה האמיתית גבוהה יותר.</small>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <button type="button" class="reset" id="resetAll">איפוס למצב היום</button>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="section" aria-labelledby="s-snapshot">
+          <div class="section__head">
+            <h2 id="s-snapshot">תמונת מצב מהתיק</h2>
+            <p>רק מה שקבוע או יחסי. אין כאן "כמה יורו" — יש מבנה.</p>
+          </div>
+          <div class="grid grid--4">
+            <div class="kpi"><span>הרכב הבניין</span><b>40% / 60%</b><small>4 דירות חדר־שינה־אחד · 6 דירות שני חדרים (68 / 83 מ"ר משוקלל)</small></div>
+            <div class="kpi"><span>מחיר בסיס מול Valor Publicado</span><b>+13% / +16%</b><small>פרימיית הבסיס מעל ההערכה שבתיק, לפי סוג דירה</small></div>
+            <div class="kpi kpi--fixed"><span>בנייה ששולמה עד כה</span><b>~16%</b><small>מתוך עלות הפרויקט ב־workbook · מסירה דצמבר 2027</small></div>
+            <div class="kpi"><span>מלאי מכור</span><b>10%</b><small>דירה אחת מתוך עשר</small></div>
+          </div>
+          <div class="grid grid--3" style="margin-top:14px">
+            <div class="panel">
+              <h3>מבנה עלות הפרויקט — יחסים</h3>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>קרקע / עלות פרויקט</dt><dd dir="ltr">14.5%</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>ריהוט / עלות פרויקט</dt><dd dir="ltr">11.4%</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>מימון / עלות פרויקט (שורת 15%)</dt><dd dir="ltr">15.0%</dd></div>
+                <div class="ledger__row"><dt>כבר שולם / עלות פרויקט</dt><dd dir="ltr">18.4%</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>נותר לשלם / הון all-in של הבניין</dt><dd dir="ltr">49.9%</dd></div>
+              </dl>
+              <p class="source">מקור: workbook 2.Plan. ריהוט, מימון ונותר־לשלם הם סכומים קבועים מהתיק — לא נגזרים ממחיר המכירה. סתירה: סך "עם מימון" חושב ×1.115 ולא +15%.</p>
+            </div>
+            <div class="panel">
+              <h3>מה היזם מחזיק אחרי המכירה</h3>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>חוזה הפעלה</dt><dd dir="ltr">15 שנה</dd></div>
+                <div class="ledger__row"><dt>דמי מפעיל (טיוטה)</dt><dd dir="ltr">8% / 10% / 15% מ־G</dd></div>
+                <div class="ledger__row"><dt>רצפה / בסיס</dt><dd dir="ltr">4.0%</dd></div>
+                <div class="ledger__row"><dt>רצפה / הון all-in</dt><dd dir="ltr">3.3%</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>ערבות בנקאית לרצפה</dt><dd>אין</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>ערבות לתשלומי קונים מוקדמים</dt><dd>אין בתיק</dd></div>
+              </dl>
+              <p class="source">הרצפה = 4% מהבסיס. כ־% מההון היא נמוכה יותר כי all-in כולל מסים וריהוט. לאורך 15 שנה: התחייבות מצטברת ≈ 50% מההון — אם התפעול לא מכסה.</p>
+            </div>
+            <div class="panel panel--warn">
+              <h3>פערים במערכת — לפני שמזיזים</h3>
+              <ul class="list">
+                <li>פרימיית בסיס מעל Valor: +13% / +16% לפי סוג.</li>
+                <li>G בתרחיש ראיות ≈ 4.2% מההון; בתמהיל workbook ≈ 7.9%; תיירות 80% ≈ 12.1%.</li>
+                <li>תפוסת תיירות ב־workbook 65%–80% מול AirDNA מקומי ~43%.</li>
+                <li>האחוז המשתנה בחוזה (סעיף 9) עדיין לא כתוב — חור במשוואה.</li>
+                <li>אין ICU/VUT בתיק, ואין ערבות לתשלומים מוקדמים.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="s-dev">
+          <div class="section__head">
+            <h2 id="s-dev">צד היזם — משוואת המכירה</h2>
+            <p><span class="tag tag--dev">יזם</span> רווח = תקבולים − (עלות פרויקט + ריהוט + מימון + פיצוי). הכול כאחוז מהתקבולים, חוץ מסעיפים קבועים.</p>
+          </div>
+          <div class="grid grid--4">
+            <div class="kpi kpi--dev"><span>עלות פרויקט / תקבולים</span><b dir="ltr" data-out="devCostRatio">—</b><small>כמה מהמכירה נבלעת בעלות הבנייה</small></div>
+            <div class="kpi kpi--dev"><span>שולי רווח על התקבולים</span><b dir="ltr" data-out="devMargin">—</b><small data-out="devProfitNote">—</small></div>
+            <div class="kpi kpi--fixed"><span>מימון / עלות פרויקט</span><b dir="ltr" data-out="devFinancingPct">—</b><small>קבוע יחסית לפרויקט, לא למחיר המכירה</small></div>
+            <div class="kpi kpi--dev"><span>לפני השטר / all-in קונים</span><b dir="ltr" data-out="preDeedPctOut2">—</b><small>חלק ההון שהקונה מממן מראש</small></div>
+          </div>
+          <div class="grid grid--2" style="margin-top:14px">
+            <div class="panel panel--dev">
+              <h3>מבנה העלות כ־% מהתקבולים</h3>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>עלות פרויקט</dt><dd dir="ltr" data-out="devProjectCostPct">—</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>ריהוט</dt><dd dir="ltr" data-out="devFurniturePct">—</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>מימון</dt><dd dir="ltr" data-out="devFinancingCostPct">—</dd></div>
+                <div class="ledger__row"><dt>פיצוי לקונים על תשלום מוקדם</dt><dd dir="ltr" data-out="devBuyerCompCostPct">—</dd></div>
+                <div class="ledger__row ledger__row--total"><dt>רווח / תקבולים</dt><dd dir="ltr" data-out="devMargin2">—</dd></div>
+              </dl>
+              <p class="note" data-out="devBreakEvenNote">—</p>
+            </div>
+            <div class="panel">
+              <h3>מימון על ידי הקונים</h3>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>לפני השטר / all-in</dt><dd dir="ltr" data-out="preDeedRatio">—</dd></div>
+                <div class="ledger__row"><dt>שווי מימון של הכסף המוקדם / all-in</dt><dd dir="ltr" data-out="financingBenefitPct">—</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>נותר לשלם מהתיק / all-in</dt><dd dir="ltr" data-out="remainingPct">—</dd></div>
+                <div class="ledger__row"><dt>כיסוי: כסף מוקדם מול נותר לשלם</dt><dd dir="ltr" data-out="fundingCover">—</dd></div>
+              </dl>
+              <p class="note">הכסף שלפני השטר כולל גם מסים שעוברים הלאה, אז יחס הכיסוי האמיתי גרוע מהמודל. זו משוואת כיוון, לא תזרים בנקאי.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="s-ops">
+          <div class="section__head">
+            <h2 id="s-ops">התפעול — משוואת הזרימה</h2>
+            <p>G → (1 − opex − fee) − F/Capital − floor. אם הזמין קטן מהרצפה, המפעיל משלים. זה הלב של המערכת.</p>
+          </div>
+
+          <div class="eq" aria-label="משוואת התפעול" data-out="opsEquation">—</div>
+
+          <div class="grid grid--4" style="margin-top:14px">
+            <div class="kpi"><span>ברוטו / הון (G)</span><b dir="ltr" data-out="grossYield">—</b><small data-out="grossMonthlyNote">—</small></div>
+            <div class="kpi"><span>זמין לחלוקה / הון</span><b dir="ltr" data-out="availableYield">—</b><small>אחרי opex, fee ו־F</small></div>
+            <div class="kpi kpi--buyer"><span>לבעלים / הון</span><b dir="ltr" data-out="ownersYield">—</b><small data-out="ownersYieldNote">—</small></div>
+            <div class="kpi kpi--dev"><span>למפעיל / הון</span><b dir="ltr" data-out="operatorYield">—</b><small data-out="operatorNote">—</small></div>
+          </div>
+          <div class="grid grid--2" style="margin-top:14px">
+            <div class="panel">
+              <h3>פירוק כ־% מההון ומהברוטו</h3>
+              <div data-bars="ops"></div>
+              <dl class="ledger" style="margin-top:12px">
+                <div class="ledger__row"><dt>רצפה / בסיס</dt><dd dir="ltr" data-out="floorOnBase">—</dd></div>
+                <div class="ledger__row"><dt>רצפה / הון all-in</dt><dd dir="ltr" data-out="floorOnCapital">—</dd></div>
+                <div class="ledger__row"><dt>השלמה / רצפה</dt><dd dir="ltr" data-out="topUpOfFloor">—</dd></div>
+                <div class="ledger__row ledger__row--fixed"><dt>עלויות קבועות / הון</dt><dd dir="ltr" data-out="fixedOnCapital">—</dd></div>
+              </dl>
+            </div>
+            <div class="panel">
+              <h3>נקודת האיזון של המערכת</h3>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>ברוטו מינימלי / הון כדי לכסות רצפה</dt><dd dir="ltr" data-out="breakevenGrossYield">—</dd></div>
+                <div class="ledger__row"><dt>פער מול הברוטו הנוכחי</dt><dd dir="ltr" data-out="breakevenGapPct">—</dd></div>
+                <div class="ledger__row"><dt>כיסוי רצפה מהזמין</dt><dd dir="ltr" data-out="floorCover">—</dd></div>
+              </dl>
+              <p class="sentence" style="margin-top:14px" data-out="opsVerdict">—</p>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:14px">
+            <h3>ארבעת התרחישים — אותה משוואה, ברוטו שונה</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>תרחיש</th>
+                    <th class="num">G / הון</th>
+                    <th class="num">זמין / הון</th>
+                    <th class="num">בעלים / הון</th>
+                    <th class="num">מפעיל / הון</th>
+                    <th class="num">השלמה / רצפה</th>
+                    <th>מה זה אומר למערכת</th>
+                  </tr>
+                </thead>
+                <tbody data-scenarios></tbody>
+              </table>
+            </div>
+            <p class="source">הברוטו של כל תרחיש בא מה־workbook / ראיות, והומר ל־% מההון all-in הנוכחי. הכללים (opex, fee, F, floor) הם המנופים.</p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="s-buyer">
+          <div class="section__head">
+            <h2 id="s-buyer">צד הקונה — משוואת התשואה</h2>
+            <p><span class="tag tag--buyer">קונה</span> תשואה = (חלק במאגר) / הון הדירה. אחרי מס, ואז IRR עם יציאה. בלי סכומים — רק יחסים.</p>
+          </div>
+          <div class="grid grid--4">
+            <div class="kpi kpi--buyer"><span>חלק הדירה בהון הבניין</span><b dir="ltr" data-out="buyerShare">—</b><small data-out="buyerPaysNote">—</small></div>
+            <div class="kpi kpi--buyer"><span>תשואה על ההון (לפני מס)</span><b dir="ltr" data-out="buyerYield">—</b><small data-out="buyerYieldBaseNote">—</small></div>
+            <div class="kpi kpi--buyer"><span>תשואה אחרי מס</span><b dir="ltr" data-out="buyerAfterTaxYield">—</b><small data-out="buyerPaybackNote">—</small></div>
+            <div class="kpi kpi--buyer"><span>IRR שנתי משוער</span><b dir="ltr" data-out="buyerIrr">—</b><small>כולל יציאה לפי הנחות המודל</small></div>
+          </div>
+          <div class="grid grid--2" style="margin-top:14px">
+            <div class="panel panel--buyer">
+              <h3>מכפילים ויציאה</h3>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>שכירות מצטברת אחרי מס / הון</dt><dd dir="ltr" data-out="buyerCumRentPct">—</dd></div>
+                <div class="ledger__row"><dt>שווי ביציאה / הון</dt><dd dir="ltr" data-out="buyerExitValuePct">—</dd></div>
+                <div class="ledger__row"><dt>נטו ממכירה / הון</dt><dd dir="ltr" data-out="buyerExitNetPct">—</dd></div>
+                <div class="ledger__row ledger__row--total"><dt>סך חזרה / הון</dt><dd dir="ltr" data-out="buyerTotalReturnPct">—</dd></div>
+              </dl>
+              <p class="note">ה־IRR הוא כלי פנימי: תשלום אחד, שכירות קבועה, מכירה בסוף. מתעלם מלוח התשלומים וממס מכירה.</p>
+            </div>
+            <div class="panel">
+              <h3>מה הבעלות נותנת — ומה היא לא נותנת</h3>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>טאבו על שם הקונה</dt><dd>כן, אצל הנוטריון</dd></div>
+                <div class="ledger__row"><dt>זכות לצאת / להחליף מפעיל</dt><dd>כן — ייכתב בחוזה*</dd></div>
+                <div class="ledger__row"><dt>שימוש עצמי</dt><dd>14 לילות — תנאים לא סגורים*</dd></div>
+                <div class="ledger__row"><dt>הכנסה לפני דצמבר 2027</dt><dd>אין</dd></div>
+                <div class="ledger__row"><dt>הגנה על כסף ששולם מוקדם</dt><dd>אין ערבות בתיק</dd></div>
+              </dl>
+              <p class="note">*לפי דבריך מ־2026-11-17, נרשם ב־facts.md. תקופת הודעה, קנס, ומה קורה לרישיון התיירותי ולוועד אחרי יציאה — עדיין פתוח.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="s-compare">
+          <div class="section__head">
+            <h2 id="s-compare">השוואת מערכות — אותם יחסים, מבנים שונים</h2>
+            <p>לא "כמה עולה", אלא איזו משוואה רצה בכל מסלול: תשואה, רצפה, דמים, ומה קבוע. החלופות הן מודל — לא הצעות מחיר.</p>
+          </div>
+
+          <div class="panel">
+            <h3>פרמיית מחיר למ"ר משוקלל — מול השוק</h3>
+            <p>
+              68 / 83 מ"ר משוקלל כבר כוללים את חלק הבריכה והמשותף. כאן רואים כמה אחוזים אל פורטין יושב מעל או מתחת לממוצע העיר ולממוצע ריבה־רוחה — לא את מחיר המטר.
+            </p>
+            <div data-bars="effectiveArea" style="margin-top:12px"></div>
+            <p class="source">שטחים משוקללים: Uriel, 2026-11-02. ממוצעי שוק: Engel &amp; Völkers / Idealista — סכומים קבועי־שוק, לא נגזרים מההשקעה בפרויקט.</p>
+          </div>
+
+          <div class="panel" style="margin-top:14px">
+            <h3>שלוש מערכות, אותם יחסים</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>מה בודקים</th>
+                    <th>אל פורטין (הדירה שנבחרה)</th>
+                    <th>ישנה באזור מבוקש + מפעיל</th>
+                    <th>חדשה באזור + מפעיל</th>
+                  </tr>
+                </thead>
+                <tbody data-compare></tbody>
+              </table>
+            </div>
+            <p class="note"><b>זהירות:</b> באל פורטין ברירת המחדל היא תמהיל תיירותי; בחלופות — ברוטו נמוך יותר. שורת "ברוטו נדרש בחלופה כדי להשתוות" נותנת את ה־G שהחלופה חייבת להביא, באותן עלויות ודמים, כדי לתת לבעלים את אותה תשואה על ההון.</p>
+            <p class="source">בחלופות: מס רכישה/מע"מ כאחוז מהמחיר; ריהוט ושיפוץ כקבועים או כ־€/מ"ר. אין רצפה חוזית. מס הקונה ויציאה — אותן הנחות כמו בשאר הדף.</p>
+          </div>
+
+          <div class="grid grid--2" style="margin-top:14px">
+            <div class="panel panel--buyer">
+              <h3>איפה אל פורטין מנצח, לפי המספרים עכשיו</h3>
+              <p class="sentence" data-out="compareFortinWins">—</p>
+            </div>
+            <div class="panel panel--warn">
+              <h3>איפה החלופות מנצחות, לפי המספרים עכשיו</h3>
+              <p class="sentence" data-out="compareAltWins">—</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="s-ownership">
+          <div class="section__head">
+            <h2 id="s-ownership">בעלות: הדירה והשטחים המשותפים</h2>
+            <p>מה בדיוק הבעלים מחזיק, מה נשאר בידי המפעיל, ומי משלם על השטחים שכולם משתמשים בהם.</p>
+          </div>
+          <div class="grid grid--2">
+            <div class="panel">
+              <h3>הדירה</h3>
+              <ul class="list">
+                <li>הקונה מקבל בעלות רשומה על יחידה מסוימת, לא זכות בחברה.</li>
+                <li>השטח הנמכר הוא משוקלל: 68 מ"ר לדירת חדר־שינה־אחד ו־83 מ"ר לדירת שני חדרים, כולל החלק בשטחים המשותפים ובבריכה.</li>
+                <li>אחרי יציאה מההפעלה, הבעלים כנראה נושא בעצמו בוועד, IBI, ביטוח ותחזוקה — צריך לכתוב את זה בחוזה.</li>
+                <li>מכירה הלאה: הקונה הבא לא בהכרח מקבל את אותו חוזה הפעלה. זה משפיע על ערך היציאה.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>הבריכה והשטחים המשותפים</h3>
+              <ul class="list">
+                <li>הם חלק מהמוצר שהאורח משלם עליו, וחלק מעלות התפעול של כולם.</li>
+                <li>צריך להיות כתוב מי משלם על תיקון גדול בגג/בריכה בעוד 10 שנים — בעלים או מפעיל.</li>
+                <li>טיוטת החוזה (סעיף 12) שמה תיקונים מבניים על הבעלים. זה סיכון שלא רואים בתשואה.</li>
+                <li>אחרי יציאה מהחוזה: האם הבעלים שומר גישה לבריכה ולשטחים? לא בתיק.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+        </section>
+
+        <section class="section" aria-labelledby="s-market">
+          <div class="section__head">
+            <h2 id="s-market">נתונים סביבתיים — האם הרחוב תומך במספרים?</h2>
+            <p>כל הנתונים החיצוניים שיש בתיק, עם המקור. העמודה האחרונה היא מה שזה עושה למודל.</p>
+          </div>
+          <div class="panel">
+            <h3>מחיר לקנייה: הפרויקט מול העיר</h3>
+            <div data-bars="marketPrice"></div>
+            <p class="source">מחיר עיר: Engel &amp; Völkers, יולי 2026 (€1,321 ב־2022 ← €1,901 ב־2026, +44% בארבע שנים; נתון עבר). מחיר פרויקט מחושב ממחיר הבסיס חלקי שטח כולל. הפער הוא פרמיית "חדש + מרוהט + מופעל", והוא צריך להיות מוצדק בשכירות, לא בעליית ערך.</p>
+          </div>
+          <div class="grid grid--2" style="margin-top:14px">
+            <div class="panel">
+              <h3>שכירות ארוכת־טווח: ראיות מול workbook</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>מקור</th><th class="num">חדר שינה אחד</th><th class="num">שני חדרים</th><th>הערה</th></tr></thead>
+                  <tbody>
+                    <tr><td>ראיות מהשטח (יולי 2026)</td><td class="num">€850–€950</td><td class="num">€1,050–€1,150</td><td>מחירי בקשה בלוחות, סביבת ריבה־רוחה/מטרו</td></tr>
+                    <tr><td>workbook של היזם</td><td class="num">€1,150</td><td class="num">€1,300</td><td>בתרחיש ארוך־טווח בפועל חושבו 11 חודשים</td></tr>
+                    <tr><td>דירות חדשות מרוהטות ליד מטרו</td><td class="num" colspan="2">€14–€20 למ"ר, אשכול סביב €16</td><td>ממוצע עיר כללי: ~€11.5 למ"ר</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="note">בתקרת הראיות, G ארוך־טווח ≈ 4.2% מההון — כלומר הרצפה (4% מהבסיס ≈ 3.3% מההון) יושבת כמעט על ארוך־טווח טוב. כל מה שמעליה במשוואה צריך לבוא מתיירות/בינוני.</p>
+            </div>
+            <div class="panel">
+              <h3>תיירות וביקוש</h3>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>AirDNA ריבה־רוחה: תפוסה</dt><dd dir="ltr">~43%</dd></div>
+                <div class="ledger__row"><dt>רישומי STR פעילים בעיר</dt><dd dir="ltr">~39</dd></div>
+                <div class="ledger__row"><dt>הערכת דירה קטנה תיירותית (גס)</dt><dd dir="ltr">€700–€1,000 / חודש ברוטו</dd></div>
+                <div class="ledger__row"><dt>אוכלוסיית ריבה־רוחה (INE 2025)</dt><dd dir="ltr">24,616</dd></div>
+                <div class="ledger__row"><dt>מטרו למרכז ולנסיה</dt><dd>קו 9</dd></div>
+                <div class="ledger__row"><dt>שדה תעופה</dt><dd dir="ltr">12 דקות*</dd></div>
+              </dl>
+              <p class="note">*טענת מיקום שאושרה לפרסום. מנוע הביקוש המוצהר: פארקי לוגיסטיקה ותעסוקה סביב העיר, כלומר ביקוש בינוני/עסקי יותר מאשר תיירות חוף. זה מתאים לתמהיל 5/5 שמתוכנן בהשקה.</p>
+            </div>
+          </div>
+          <div class="grid grid--3" style="margin-top:14px">
+            <div class="panel">
+              <h3>שוק ולנסיה הרחב (עבר בלבד)</h3>
+              <ul class="list">
+                <li>מחוז ולנסיה: +21.2% בשנה במחירי דיור (Tinsa, Q2 2026).</li>
+                <li>קהילת ולנסיה: +13.0% בשנה (INE IPV, Q2 2026).</li>
+                <li>שכירות במחוז: +11% עד +14.5% בשנה ב־2024–25, ו־32–38 פניות למודעה.</li>
+              </ul>
+              <p class="source">אלו מדדי עבר על כלל המלאי, לא תחזית לבניין הזה. במעבדה הם נכנסים רק דרך מנוף "שינוי שנתי בערך הדירה".</p>
+            </div>
+            <div class="panel panel--warn">
+              <h3>סביבה רגולטורית</h3>
+              <ul class="list">
+                <li>רישיון הבנייה הוא למגורים. הוא לא רישיון תיירות.</li>
+                <li>ICU/VUT לדירות תיירות (Decreto-ley 9/2024) — אין מסמך בתיק.</li>
+                <li>החוק דורש ערבות לתשלומים לפני מסירה (Ley 20/2015). אין בתיק.</li>
+                <li>טיוטת החוזה שמה ועד/IBI/ביטוח מבנה על הבעלים (סעיף 11) — מול "אחרי ניכויים והכול" של 2026-11-17.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>פרויקט קודם</h3>
+              <p>El Fortín de Puzol: שיפוץ בית כבן 100 שנה, נמסר באוגוסט 2025. זה הנכס היחיד שאפשר לבקש עליו מספרי תפעול אמיתיים — תפוסה, ADR, עלויות בפועל — ולכייל איתם את המחוונים כאן.</p>
+              <p class="source">מקור: facts.md, Prior project. מספרי Puzol בפועל לא נמצאים בתיק.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="s-levers">
+          <div class="section__head">
+            <h2 id="s-levers">רגישויות — מה זז במשוואה</h2>
+            <p>כל צעד במנוף כשינוי בנקודות אחוז / יחס. לא סכומים.</p>
+          </div>
+          <div class="panel">
+            <div data-levers></div>
+          </div>
+          <div class="grid grid--2" style="margin-top:14px">
+            <div class="panel panel--buyer">
+              <h3>המשפט לקונה, לפי המספרים עכשיו</h3>
+              <p class="sentence" data-out="buyerSentence">—</p>
+            </div>
+            <div class="panel panel--dev">
+              <h3>המשפט ליזם, לפי המספרים עכשיו</h3>
+              <p class="sentence" data-out="devSentence">—</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="s-open">
+          <div class="section__head">
+            <h2 id="s-open">מה עדיין לא ידוע, ולכן המשוואה מותנית</h2>
+          </div>
+          <div class="grid grid--2">
+            <div class="panel">
+              <h3>לסגור מול אוריאל</h3>
+              <ul class="list">
+                <li>האחוז המשתנה בחוזה וכלל החלוקה מעל הרצפה.</li>
+                <li>פירוט עלויות קבועות אמיתי: צוות, פלטפורמות, ועד, IBI, ביטוח, תחזוקה ורזרבה לתיקונים גדולים.</li>
+                <li>מספרי Puzol בפועל לכיול התפוסה וה־ADR.</li>
+                <li>מי נושא בתיקון מבני/בריכה/גג, ומה קורה אחרי יציאת בעלים.</li>
+                <li>תנאי יציאה מדויקים: הודעה, קנס, גישה לשטחים, ומה עם רישיון התיירות.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>לסגור מול אנשי מקצוע</h3>
+              <ul class="list">
+                <li>יועץ מס ספרדי: מע"מ על שכירות מהמפעיל, רישום בעלים כעוסק, וזיכוי מע"מ ברכישה (וכנגזרת — מה קורה אם יוצאים לשימוש עצמי בתוך 10 שנים).</li>
+                <li>ערבות Ley 20/2015 לתשלומים לפני השטר, או מבנה תשלומים אחר.</li>
+                <li>ICU/VUT לכל דירה ורישום בעלים/מפעיל.</li>
+                <li>עמדת רשות ני"ע (ישראל) ואיסור שיווק בהולנד בלי משפט AFM — לפני כל פרסום לקהל.</li>
+                <li>הערכת שווי מעודכנת, כי מחיר הבסיס מעל ה־Valor Publicado שבתיק.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="footer">
+            מקורות: facts.md (כולל עדכון 2026-11-17) ו־developer/sales-info.xlsx. הדף הציבורי לקונים נשאר בנפרד:
+            <a href="https://invest.elfortincapital.com/index-he">דף הפרויקט בעברית</a>. שום דבר כאן לא נשלח אוטומטית לשום מקום; המחשבונים רצים רק בדפדפן.
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="deal-lab.js?v=2" defer></script>
+</body>
+</html>
