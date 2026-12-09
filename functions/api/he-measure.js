@@ -22,14 +22,21 @@ function reply(status, body, headers) {
   return json(status, body, { ...PRIVATE_HEADERS, ...headers });
 }
 
-function noticeOnly(request) {
-  // Only Cloudflare's request metadata is authoritative, never a country header.
-  return request.cf?.country === "IL" && !["Sec-GPC", "DNT"].some((name) =>
+function privacyOptOut(request) {
+  return ["Sec-GPC", "DNT"].some((name) =>
     request.headers.get(name)?.split(/\s*,\s*/).includes("1")
   );
 }
 
+function noticeOnly(request) {
+  // Only Cloudflare's request metadata is authoritative, never a country header.
+  return request.cf?.country === "IL" && !privacyOptOut(request);
+}
+
 export function onRequestGet({ request }) {
+  if (privacyOptOut(request)) return reply(200, {
+    noticeOnly: false, privacyOptOut: true, isIsrael: request.cf?.country === "IL",
+  });
   return reply(200, { noticeOnly: noticeOnly(request) });
 }
 

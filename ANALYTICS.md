@@ -23,11 +23,14 @@ Contact links and forms work without any measurement.
   direct traffic and unrecognised campaign tags. Outside Israel (or when
   location is unavailable), first-party visit tracking remains opt-in.
 - **Meta’s numbers:** the [El Fortín website pixel](https://business.facebook.com/events_manager2/list/dataset/1860780188580836/overview)
-  is attached to all six ads in account `934438696326739`. In Israel the
-  **אישור וסגירה** button enables both detailed Hebrew-page events (`site_events`)
-  and Meta (`PageView` and `ContactIntent`). Anonymous counts continue separately:
-  don't add them to the detailed events. Each setting can be changed independently
-  from the footer or privacy policy. Elsewhere the existing opt-in applies. An old
+  is attached to all six ads in account `934438696326739`. For a new visitor
+  identified by the edge as connecting from Israel, detailed events (`site_events`)
+  and Meta (`PageView`, `ContactIntent`) start with the on-page notice.
+  **סגירה** only dismisses it; it does not grant, deny, or record consent.
+  Previous choices and browser opt-outs take precedence. The separate
+  [Israeli campaign policy](site/privacy-policy-he.html) includes a tracking-free
+  opt-out. Anonymous totals overlap with detailed events: don't add them.
+  Outside Israel or on a failed lookup, the existing opt-in applies. An old
   analytics acceptance is not permission for Meta. The custom conversion
   **El Fortín · Contact link tap** (`1458553759767289`) counts `ContactIntent`
   on `/index-he`; add that column in Ads Manager to compare ads. No Google Ads

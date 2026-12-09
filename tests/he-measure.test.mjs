@@ -71,7 +71,7 @@ test("either privacy signal blocks both paths even for an Israeli request", asyn
   for (const headers of [{ DNT: "1" }, { "Sec-GPC": "1" }, { DNT: "0", "Sec-GPC": "1" }, { DNT: "0, 1" }]) {
     const response = onRequestGet({ request: request("GET", { headers }) });
     check(response, 200);
-    assert.deepEqual(await response.json(), { noticeOnly: false });
+    assert.deepEqual(await response.json(), { noticeOnly: false, privacyOptOut: true, isIsrael: true });
     const post = request("POST", { headers });
     await rejected(post, 403);
     assert.equal(post.bodyUsed, false);
