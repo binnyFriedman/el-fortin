@@ -18,8 +18,9 @@
   inset-inline-end: .75rem;
   bottom: max(.75rem, env(safe-area-inset-bottom));
   width: min(27rem, calc(100% - 1.5rem));
-  padding-inline-end: 2.5rem;
 }
+#he-other-notice { padding-inline-end: 1.25rem; }
+#he-agree { background: #27322e; color: #fff; padding: .5rem .85rem; text-decoration: none; }
 #he-dismiss { position: absolute; inset-inline-end: .25rem; top: 0; padding: .4rem .65rem; font-size: 1.35rem; }
 #he-settings { width: min(30rem, calc(100% - 2rem)); max-height: 85vh; margin: auto; overflow: auto; }
 #he-settings::backdrop { background: rgb(25 30 28 / .45); }

@@ -4,7 +4,7 @@
   'use strict';
   const endpoint = '/api/he-measure';
   const privateFetch = { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', mode: 'same-origin', redirect: 'error' };
-  const keys = { legacy: 'ef_analytics_consent', anonymous: 'ef_he_aggregate_consent', meta: 'ef_he_meta_consent_v1' };
+  const keys = { legacy: 'ef_analytics_consent', anonymous: 'ef_he_aggregate_consent', detail: 'ef_he_detail_consent', meta: 'ef_he_meta_consent_v1' };
   const choices = {};
   function readChoices() {
     for (const [name, key] of Object.entries(keys)) {
@@ -30,7 +30,9 @@
     if (!anonymousForThisView) choose('anonymous', enabled);
   }
   const anonymousAllowed = () => policy === 'anonymous' && !privacySignal() && anonymousChoice();
-  const legacyAllowed = () => policy === 'opt-in' && !privacySignal() && choices.legacy === 'accepted';
+  const detailChoice = () => choices.detail === 'accepted' && choices.legacy !== 'rejected';
+  const legacyAllowed = () => !privacySignal() && (policy === 'anonymous' ? detailChoice() :
+    policy === 'opt-in' && choices.legacy === 'accepted');
   window.__EF_PAGE__.legacyAnalyticsAllowed = legacyAllowed;
 
   function campaignVariant() {
@@ -72,7 +74,7 @@
     while (buckets.length && depth >= buckets[0]) count('scroll_depth', String(buckets.shift()));
   }
 
-  // Only consented, opted-in regions use the old /api/events collector.
+  // The detailed collector never starts on anonymous counts alone.
   let legacyLoading = false;
   let legacyHandoffs = [];
   function startLegacy() {
@@ -181,11 +183,10 @@
     }
     if (policy === 'pending') {
       const anonymous = anonymousChoice(), legacy = choices.legacy === 'accepted';
-      if (anonymous || legacy) earlyHandoffs.push({ channel, anonymous, legacy });
-    } else if (anonymousAllowed()) {
-      count('handoff_opened', channel);
-    } else if (legacyAllowed() && legacyLoading && !window.EFAnalytics) {
-      legacyHandoffs.push(channel);
+      earlyHandoffs.push({ channel, anonymous, legacy, detail: detailChoice() });
+    } else {
+      if (anonymousAllowed()) count('handoff_opened', channel);
+      if (legacyAllowed() && legacyLoading && !window.EFAnalytics) legacyHandoffs.push(channel);
     }
     // Once loaded, desk.js itself calls EFAnalytics for the legacy collector.
   }
@@ -197,11 +198,11 @@
   let dismissed = false;
   function refreshNotice() {
     const il = policy === 'anonymous', blocked = privacySignal();
-    notice.hidden = dismissed || policy === 'pending' || blocked || (!il && !!choices.legacy);
-    byId('he-summary').textContent = il
-      ? (anonymousAllowed() ? 'צפיות, גלילה ולחיצות נספרות ללא זיהוי וללא עוגיות מדידה.' : 'הספירה האנונימית כבויה.')
-      : 'מדידת השימוש באתר ומדידת פרסום ב־Meta הן לבחירתכם בלבד.';
-    byId('he-stop').hidden = !anonymousAllowed();
+    const alreadyChose = il ? choices.detail || choices.meta || choices.legacy === 'rejected' || choices.anonymous === 'rejected' : choices.legacy;
+    notice.hidden = Boolean(dismissed || policy === 'pending' || blocked || alreadyChose);
+    byId('he-il-notice').hidden = !il;
+    byId('he-other-notice').hidden = il;
+    byId('he-summary').textContent = 'מדידת השימוש באתר ומדידת פרסום ב־Meta הן לבחירתכם בלבד.';
     byId('he-meta-offer').hidden = blocked || Boolean(choices.meta) || choices.legacy === 'rejected';
   }
   function refreshSettings() {
@@ -212,7 +213,10 @@
       policy === 'anonymous' ? 'ספירה אנונימית בעמוד הזה, ללא מזהה ביקור או עוגיות מדידה.' :
       'אנליטיקה של האתר: שמירת מזהה ביקור, מקור ההגעה ופעילות באתר לצורך מדידה.';
     first.disabled = blocked || policy === 'pending';
-    first.checked = anonymousAllowed() || legacyAllowed();
+    first.checked = policy === 'anonymous' ? anonymousAllowed() : legacyAllowed();
+    byId('he-detail-option').hidden = policy !== 'anonymous';
+    byId('he-detail').disabled = blocked || choices.legacy === 'rejected';
+    byId('he-detail').checked = policy === 'anonymous' && legacyAllowed();
     advertising.disabled = blocked;
     advertising.checked = !blocked && choices.meta === 'accepted';
   }
@@ -220,11 +224,19 @@
     if (typeof settings.close === 'function') settings.close();
     else settings.removeAttribute('open');
   }
-  document.querySelectorAll('[data-consent-settings]').forEach(button => button.addEventListener('click', () => {
+  function openSettings() {
     refreshSettings();
     if (typeof settings.showModal === 'function') settings.showModal();
     else settings.setAttribute('open', '');
-  }));
+  }
+  document.querySelectorAll('[data-consent-settings]').forEach(button => button.addEventListener('click', openSettings));
+  if (location.hash === '#privacy-settings') openSettings();
+  byId('he-agree').onclick = () => {
+    if (policy !== 'anonymous' || privacySignal() || notice.hidden) return;
+    choose('detail', true);
+    choose('meta', true);
+    applyChoices();
+  };
   byId('he-dismiss').onclick = () => { dismissed = true; refreshNotice(); };
   function answerMeta(enabled) {
     if (privacySignal()) return;
@@ -235,10 +247,10 @@
   byId('he-meta-yes').onclick = () => answerMeta(true);
   byId('he-meta-no').onclick = () => answerMeta(false);
   byId('he-cancel').onclick = closeSettings;
-  byId('he-stop').onclick = () => { chooseAnonymous(false); refreshNotice(); };
   byId('he-save').onclick = () => {
     if (!privacySignal()) {
       if (policy === 'anonymous' && first.checked !== anonymousChoice()) chooseAnonymous(first.checked);
+      if (policy === 'anonymous' && !byId('he-detail').disabled) choose('detail', byId('he-detail').checked);
       if (policy === 'opt-in') {
         choose('legacy', first.checked);
         if (!first.checked) clearLegacyData();
@@ -270,11 +282,10 @@
   function restoreChoices() {
     anonymousForThisView = false;
     readChoices();
-    if (!anonymousChoice() || choices.legacy !== 'accepted') {
-      for (const item of earlyHandoffs) {
-        item.anonymous &&= anonymousChoice();
-        item.legacy &&= choices.legacy === 'accepted';
-      }
+    for (const item of earlyHandoffs) {
+      item.anonymous &&= anonymousChoice();
+      item.legacy &&= choices.legacy === 'accepted';
+      item.detail &&= detailChoice();
     }
     applyChoices();
     if (settings.open) refreshSettings();
@@ -299,7 +310,7 @@
     applyChoices();
     for (const item of earlyHandoffs) {
       if (anonymousAllowed() && item.anonymous) count('handoff_opened', item.channel);
-      if (legacyAllowed() && item.legacy) legacyHandoffs.push(item.channel);
+      if (legacyAllowed() && (il ? item.detail : item.legacy)) legacyHandoffs.push(item.channel);
     }
     earlyHandoffs = [];
   }

@@ -189,10 +189,39 @@ test('IL: only anonymous allowlisted counts; fast clicks, section visibility, sc
   assert.equal(await run('localStorage.length + sessionStorage.length'), 0);
   assert.equal(await run('document.cookie'), '');
   assert.equal(await run(`document.querySelector('#he-notice').hidden`), false);
-  await run(`document.getElementById('he-stop').click(); tap('email')`);
+  await run(`settings(); document.getElementById('he-first').click(); save(); tap('email')`);
   assert.equal((await run('posts()')).length, requests.length - 1);
   assert.equal(await run('audit.handoffs'), 4);
   assert.ok(!urls.some(url => /facebook|analytics\.js|googletagmanager/.test(url)));
+});
+
+test('Israel: one button plus the policy link; only agreement starts both detailed collectors', async t => {
+  const { run, until } = await fixture(t);
+  await run(`resolveGeo(true)`);
+  await until(`!document.getElementById('he-notice').hidden`);
+  assert.deepEqual(await run(`[...document.querySelectorAll('#he-notice button, #he-notice a')].filter(el=>el.getClientRects().length).map(el=>el.textContent)`), ['אישור וסגירה', 'מדיניות פרטיות']);
+  await run(`document.querySelector('#he-il-notice a').click(); tap('email')`);
+  assert.equal(await run(`typeof fbq + ':' + typeof EFAnalytics`), 'undefined:undefined');
+  await run(`document.getElementById('he-agree').click()`);
+  await until(`typeof fbq?.callMethod === 'function' && !!window.EFAnalytics`);
+  await run(`tap('whatsapp'); EFAnalytics.flush()`);
+  await until(`audit.legacy.some(x=>x.event==='handoff_opened')`);
+  assert.deepEqual(await run(`audit.legacy.filter(x=>x.event==='handoff_opened').map(x=>x.channel)`), ['whatsapp']);
+  assert.deepEqual(await run(`audit.pixel.filter(x=>x[0].startsWith('track'))`), [['track','PageView'],['trackCustom','ContactIntent',{channel:'whatsapp'}]]);
+  assert.equal(await run(`localStorage.getItem('${legacyKey}')`), null);
+  assert.equal(await run(`document.getElementById('he-notice').hidden`), true);
+  await run(`location.reload()`);
+  await until(`typeof resolveGeo === 'function'`);
+  await run(`resolveGeo(true)`);
+  await until(`!!window.EFAnalytics && audit.pixel.some(x=>x[0]==='track')`);
+  assert.equal(await run(`document.getElementById('he-notice').hidden`), true);
+});
+
+test('privacy policy settings link opens preferences without agreeing', async t => {
+  const { run, until } = await fixture(t, { query:'#privacy-settings' });
+  await run(`resolveGeo(true)`);
+  await until(`document.getElementById('he-settings').open && !document.getElementById('he-detail-option').hidden`);
+  assert.equal(await run(`typeof fbq + ':' + typeof EFAnalytics`), 'undefined:undefined');
 });
 
 for (const opts of [{ stored: { [legacyKey]: 'rejected', ef_he_aggregate_consent: 'accepted' } },
