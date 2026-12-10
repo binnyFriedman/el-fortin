@@ -139,20 +139,29 @@ test("Meta gets only what is known: no guessed phone, no malformed browser ids, 
     ["client_ip_address", "client_user_agent", "country", "fn"]);
 });
 
-test("nothing is sent to Meta without the page's signal, a token, or against a privacy signal", async (t) => {
+test("nothing is sent to Meta without the page's signal or a token", async (t) => {
   const token = { META_CAPI_TOKEN: "token" };
   const { meta_event_id: _, ...noSignal } = consented;
   for (const [payload, options] of [
     [noSignal, { env: token }],
     [{ ...consented, meta_event_id: "not-a-uuid" }, { env: token }],
     [consented, {}],
-    [consented, { env: token, headers: { "Sec-GPC": "1" } }],
-    [consented, { env: token, headers: { DNT: "1" } }],
   ]) {
     const { response, metaCalls, rows } = await submit(t, payload, options);
     assert.equal(response.status, 201);
     assert.equal(rows.length, 1);
     assert.deepEqual(metaCalls, []);
+  }
+});
+
+test("DNT and GPC do not block the server copy of a Lead", async (t) => {
+  for (const headers of [{ "Sec-GPC": "1" }, { DNT: "1" }]) {
+    const { response, metaCalls, rows } = await submit(t, consented, {
+      env: { META_CAPI_TOKEN: "token" }, headers,
+    });
+    assert.equal(response.status, 201);
+    assert.equal(rows.length, 1);
+    assert.equal(metaCalls.length, 1);
   }
 });
 

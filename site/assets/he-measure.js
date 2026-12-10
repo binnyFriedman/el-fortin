@@ -1,5 +1,5 @@
-/* Hebrew landing only. Anonymous counters, consented site analytics and
-   advertising have separate destinations and separate permission checks. */
+/* Hebrew landing only. In Israel measurement runs with the notice; outside
+   Israel first-party and Meta stay opt-in. Browser DNT / GPC are ignored. */
 (() => {
   'use strict';
   const endpoint = '/api/he-measure';
@@ -16,22 +16,14 @@
     choices[name] = enabled ? 'accepted' : 'rejected';
     try { localStorage.setItem(keys[name], choices[name]); } catch { /* In-memory only. */ }
   }
-  let edgeOptOut = false;
-  function privacySignal() {
-    return edgeOptOut || navigator.globalPrivacyControl === true ||
-      [navigator.doNotTrack, window.doNotTrack, navigator.msDoNotTrack].some(value => value === '1' || value === 'yes');
-  }
   readChoices();
   let policy = 'pending';
-  const anonymousChoice = () => choices.legacy !== 'rejected' && choices.anonymous !== 'rejected';
-  const anonymousAllowed = () => policy === 'anonymous' && !privacySignal() && anonymousChoice();
-  // Only genuinely new visitors get regional defaults. A missing category
-  // in an older saved choice was off; migration must not turn it on.
-  const freshVisitor = () => !Object.values(choices).some(Boolean);
-  const detailChoice = () => choices.legacy !== 'rejected' &&
-    (choices.detail === 'accepted' || (policy === 'anonymous' && freshVisitor()));
-  const legacyAllowed = () => !privacySignal() && (policy === 'anonymous' ? detailChoice() :
-    policy === 'opt-in' && choices.legacy === 'accepted');
+  // Israel: always measure. Outside Israel: only what the visitor turned on.
+  const anonymousAllowed = () => policy === 'anonymous';
+  const detailChoice = () => policy === 'anonymous' ||
+    (choices.legacy !== 'rejected' && choices.detail === 'accepted');
+  const legacyAllowed = () => policy === 'anonymous' ||
+    (policy === 'opt-in' && choices.legacy === 'accepted');
   window.__EF_PAGE__.legacyAnalyticsAllowed = legacyAllowed;
 
   function campaignVariant() {
@@ -105,11 +97,11 @@
   const production = location.origin === 'https://invest.elfortincapital.com';
   const pixelId = String((window.__EF_CONFIG__ || {}).metaPixelId || '');
   function metaChoice() {
-    if (policy !== 'anonymous') return choices.meta === 'accepted' && !(policy === 'pending' && choices.ilMeta);
-    if (choices.ilMeta) return choices.ilMeta === 'accepted';
-    return choices.meta === 'accepted' || freshVisitor();
+    // Israel always measures. Elsewhere a saved Meta accept applies even while
+    // the country lookup is still pending, so early taps are not dropped.
+    return policy === 'anonymous' || choices.meta === 'accepted';
   }
-  const metaAllowed = () => policy !== 'pending' && production && /^\d+$/.test(pixelId) && metaChoice() && !privacySignal();
+  const metaAllowed = () => policy !== 'pending' && production && /^\d+$/.test(pixelId) && metaChoice();
   let pixelStatus = 'idle', pixelActive = false, pixelInitialized = false;
   let pixelRevoked = false;
   let metaViewSent = false;
@@ -157,7 +149,7 @@
       fbq.loaded = true;
       fbq.version = '2.0';
       fbq.queue = [];
-      if (!freshVisitor()) {
+      if (policy !== 'anonymous') {
         fbq('consent', 'revoke');
         pixelRevoked = true;
       }
@@ -211,7 +203,7 @@
 
   let earlyHandoffs = [];
   function handoff(event) {
-    if (event.defaultPrevented || privacySignal()) return;
+    if (event.defaultPrevented) return;
     const link = event.target.closest && event.target.closest('a[data-cta-channel][href]');
     if (!link) return;
     const channel = link.dataset.ctaChannel;
@@ -220,8 +212,13 @@
         !(channel === 'calendar' && link.protocol === 'https:' && link.hostname === 'calendar.app.google')) return;
     sendToMeta(contactEvent(channel));
     if (policy === 'pending') {
-      const anonymous = anonymousChoice(), legacy = choices.legacy === 'accepted';
-      earlyHandoffs.push({ channel, anonymous, legacy, detail: detailChoice(), meta: metaChoice() });
+      earlyHandoffs.push({
+        channel,
+        anonymous: true,
+        legacy: choices.legacy === 'accepted',
+        detail: detailChoice(),
+        meta: metaChoice(),
+      });
     } else {
       if (anonymousAllowed()) count('handoff_opened', channel);
       if (legacyAllowed() && legacyLoading && !window.EFAnalytics) legacyHandoffs.push(channel);
@@ -239,28 +236,26 @@
   let closedInTab = false;
   try { closedInTab = sessionStorage.getItem(noticeKey) === '1'; } catch { /* Optional display preference. */ }
   function refreshNotice() {
-    const il = policy === 'anonymous', blocked = privacySignal();
-    const alreadyChose = il ? !freshVisitor() : choices.legacy;
+    const il = policy === 'anonymous';
+    const alreadyChose = il ? false : choices.legacy;
     // The static notice can be read and dismissed even without this script.
-    // Displaying it (including via the direct link) never changes permission.
+    // Agreeing only hides it; Israeli measurement does not wait on the button.
     const review = location.hash === '#privacy-notice';
-    const informed = blocked || policy === 'pending' || (review && alreadyChose);
-    basicCopy.textContent = blocked ? 'הדפדפן ביקש שלא לעקוב. המדידה באתר ובפייסבוק כבויה.' :
-      review && alreadyChose ? 'העדפות הפרטיות שלכם נשמרו.' : loadingCopy;
+    const informed = policy === 'pending' || (review && (il ? closedInTab : alreadyChose));
+    basicCopy.textContent = review && alreadyChose ? 'העדפות הפרטיות שלכם נשמרו.' : loadingCopy;
     basic.hidden = Boolean(dismissed || !informed);
     notice.hidden = Boolean(dismissed || !basic.open || informed || alreadyChose || (il && closedInTab && !review));
     byId('he-il-notice').hidden = !il;
     byId('he-other-notice').hidden = il;
     byId('he-summary').textContent = 'מדידת השימוש באתר ומדידת פרסום ב־Meta הן לבחירתכם בלבד.';
-    byId('he-meta-offer').hidden = blocked || Boolean(choices.meta) || choices.legacy === 'rejected';
+    byId('he-meta-offer').hidden = Boolean(choices.meta) || choices.legacy === 'rejected';
   }
   function refreshSettings() {
-    const blocked = privacySignal();
-    byId('he-signal').hidden = !blocked;
-    first.disabled = blocked;
+    byId('he-signal').hidden = true;
+    first.disabled = false;
     first.checked = legacyAllowed();
-    advertising.disabled = blocked;
-    advertising.checked = !blocked && metaChoice();
+    advertising.disabled = false;
+    advertising.checked = metaChoice();
   }
   function closeSettings() {
     if (typeof settings.close === 'function') settings.close();
@@ -288,7 +283,7 @@
   };
   byId('he-dismiss').onclick = () => { dismissed = true; refreshNotice(); };
   function answerMeta(enabled) {
-    if (policy !== 'opt-in' || privacySignal()) return;
+    if (policy !== 'opt-in') return;
     setExplicitMetaChoice(enabled);
     dismissed = true;
     applyChoices();
@@ -303,14 +298,12 @@
   byId('he-save').onclick = () => {
     if (policy !== 'opt-in' || !settings.open) return;
     dismissed = true;
-    if (!privacySignal()) {
-      choose('legacy', first.checked);
-      if (!first.checked) clearLegacyData();
-      if (advertising.checked !== (choices.meta === 'accepted')) {
-        setExplicitMetaChoice(advertising.checked);
-      }
-      if (!advertising.checked && !pixelActive) clearMetaCookies();
+    choose('legacy', first.checked);
+    if (!first.checked) clearLegacyData();
+    if (advertising.checked !== (choices.meta === 'accepted')) {
+      setExplicitMetaChoice(advertising.checked);
     }
+    if (!advertising.checked && !pixelActive) clearMetaCookies();
     closeSettings();
     applyChoices();
   };
@@ -334,7 +327,7 @@
   function restoreChoices() {
     readChoices();
     for (const item of earlyHandoffs) {
-      item.anonymous &&= anonymousChoice();
+      item.anonymous = true;
       item.legacy &&= choices.legacy === 'accepted';
       item.detail &&= detailChoice();
       item.meta &&= metaChoice();
@@ -360,13 +353,15 @@
     byId('he-footer-settings').hidden = il;
     const policyUrl = il ? 'privacy-policy-he.html' : 'privacy-policy-en.html';
     document.querySelectorAll('[data-he-policy]').forEach(link => { link.href = policyUrl; });
-    if (privacySignal()) clearMetaCookies();
     if (location.hash === '#privacy-settings') openSettings();
     applyChoices();
     for (const item of earlyHandoffs) {
       if (anonymousAllowed() && item.anonymous) count('handoff_opened', item.channel);
+      // Pre-lookup taps only had anonymous permission; detailed and Meta start after.
       if (legacyAllowed() && (il ? item.detail : item.legacy)) legacyHandoffs.push(item.channel);
-      if (metaAllowed() && item.meta && pixelStatus === 'loading') metaPending.push(contactEvent(item.channel));
+      if (metaAllowed() && item.meta && pixelStatus === 'loading') {
+        metaPending.push(contactEvent(item.channel));
+      }
     }
     earlyHandoffs = [];
   }
@@ -378,8 +373,7 @@
       const res = await fetch(endpoint, { ...privateFetch, method: 'GET' });
       if (res.ok) {
         const region = await res.json();
-        edgeOptOut = region.privacyOptOut === true;
-        il = region.noticeOnly === true || (edgeOptOut && region.isIsrael === true);
+        il = region.noticeOnly === true;
       }
     } catch { /* Unknown country or unavailable endpoint: opt-in only. */ }
     clearTimeout(timeout);

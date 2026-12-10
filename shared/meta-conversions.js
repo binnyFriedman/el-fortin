@@ -54,13 +54,6 @@ export function internationalDigits(phone, country) {
   return digits.startsWith("0") ? code + digits.slice(1) : "";
 }
 
-/* A browser that asks not to be tracked is not reported from the server either. */
-function privacyOptOut(request) {
-  return ["Sec-GPC", "DNT"].some((name) =>
-    request.headers.get(name)?.split(/\s*,\s*/).includes("1")
-  );
-}
-
 async function sha256(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -95,7 +88,7 @@ async function userData(request, lead, signals) {
 /* Call after the lead is stored, and off the response path: a slow or failing
    Meta must never cost the visitor their confirmation. */
 export async function reportLeadToMeta({ env, request, lead, signals }) {
-  if (!signals || !env.META_CAPI_TOKEN || !PIXEL_ID || privacyOptOut(request)) return;
+  if (!signals || !env.META_CAPI_TOKEN || !PIXEL_ID) return;
 
   const body = {
     data: [

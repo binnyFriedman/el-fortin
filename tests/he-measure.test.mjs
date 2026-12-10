@@ -67,14 +67,13 @@ test("GET uses only the edge country; POST rechecks it independently", async () 
   assert.deepEqual(await response.json(), { noticeOnly: true });
 });
 
-test("either privacy signal blocks both paths even for an Israeli request", async () => {
+test("browser DNT and GPC do not change the Israeli notice-only path", async (t) => {
+  const { env } = database(t);
   for (const headers of [{ DNT: "1" }, { "Sec-GPC": "1" }, { DNT: "0", "Sec-GPC": "1" }, { DNT: "0, 1" }]) {
     const response = onRequestGet({ request: request("GET", { headers }) });
     check(response, 200);
-    assert.deepEqual(await response.json(), { noticeOnly: false, privacyOptOut: true, isIsrael: true });
-    const post = request("POST", { headers });
-    await rejected(post, 403);
-    assert.equal(post.bodyUsed, false);
+    assert.deepEqual(await response.json(), { noticeOnly: true });
+    check(await onRequestPost({ request: request("POST", { headers }), env }), 204);
   }
 });
 
