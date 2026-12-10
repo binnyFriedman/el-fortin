@@ -149,13 +149,9 @@
   }
 
   function composeMessage(data) {
-    var lines = [
-      "Hello Uriel,",
-      "",
-      "Name: " + data.name,
-      "Email: " + data.email,
-      "Phone: " + data.phone,
-    ];
+    var lines = ["Hello Uriel,", "", "Name: " + data.name];
+    if (data.email) lines.push("Email: " + data.email);
+    lines.push("Phone: " + data.phone);
     if (data.country) lines.push("Country of residence: " + data.country);
     if (data.type) lines.push("Interested in: " + data.type);
     if (data.questions) lines.push("", "Questions:", data.questions);
@@ -204,8 +200,26 @@
     window.EFAnalytics.reportConversion();
   }
 
-  function leadBody(data) {
-    var lead = Object.assign({}, attribution(), {
+  /* Only the Hebrew page loads a Meta pixel (he-measure.js). It answers null
+     unless the visitor permits Meta measurement. The event id it hands back
+     goes to the server too, so Meta can merge the browser and server copies
+     of one lead into a single conversion. */
+  function metaLeadSignals() {
+    var meta = window.EFMeta;
+    if (!meta || typeof meta.leadSignals !== "function") return null;
+    return meta.leadSignals();
+  }
+
+  /* Like the Google Ads conversion: never called before the lead is stored. */
+  function reportMetaLead(signals) {
+    if (signals) window.EFMeta.leadStored(signals.eventId);
+  }
+
+  function leadBody(data, metaSignals) {
+    var meta = metaSignals
+      ? { meta_event_id: metaSignals.eventId, fbp: metaSignals.fbp, fbc: metaSignals.fbc }
+      : {};
+    var lead = Object.assign({}, attribution(), meta, {
       name: data.name,
       email: data.email,
       phone: data.phone,
@@ -221,11 +235,11 @@
 
   /* Same-origin JSON, so only a real 2xx counts as captured. Anything else
      leaves the visitor a direct route to Uriel instead of a false thank-you. */
-  function captureLead(data) {
+  function captureLead(data, metaSignals) {
     return fetch(CAPTURE_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: leadBody(data),
+      body: leadBody(data, metaSignals),
       credentials: "same-origin",
     }).then(function (res) {
       if (!res.ok) throw new Error("bad-status");
@@ -347,7 +361,8 @@
       };
 
       var nameOk = data.name.length > 0;
-      var emailOk = validEmail(data.email);
+      /* A page that does not mark the email as required accepts it empty. */
+      var emailOk = data.email ? validEmail(data.email) : !field("email").required;
       var phoneOk = validPhone(data.phone);
       setError("name", !nameOk);
       setError("email", !emailOk);
@@ -368,16 +383,18 @@
       submit.textContent = COPY.sendingButton;
       showStatus(COPY.sendingStatus);
 
-      captureLead(data)
+      var metaSignals = metaLeadSignals();
+      captureLead(data, metaSignals)
         .then(function () {
           idle();
           form.reset();
           openReceived();
           /* A stored lead is the only thing that counts as success, here and
-             in Google Ads. Everything before this is intent. */
+             in Google Ads and Meta. Everything before this is intent. */
           track("form_submitted", { cta_id: FORM_ID });
           flushAnalytics();
           reportConversion();
+          reportMetaLead(metaSignals);
         })
         .catch(function () {
           idle();

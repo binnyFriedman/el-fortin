@@ -25,19 +25,52 @@ Contact links and forms work without any measurement.
 - **Meta’s numbers:** the [El Fortín website pixel](https://business.facebook.com/events_manager2/list/dataset/1860780188580836/overview)
   is attached to all six ads in account `934438696326739`. For a new visitor
   identified by the edge as connecting from Israel, detailed events (`site_events`)
-  and Meta (`PageView`, `ContactIntent`) start with the on-page notice.
+  and Meta start with the on-page notice.
   **סגירה** only dismisses it; it does not grant, deny, or record consent.
   Previous choices and browser opt-outs take precedence. The Israeli page links
   to a [static privacy policy](site/privacy-policy-he.html), with no on-site
   measurement controls. Anonymous totals overlap with detailed events: don't add them.
   Outside Israel or on a failed lookup, the existing opt-in applies. An old
-  analytics acceptance is not permission for Meta. The custom conversion
-  **El Fortín · Contact link tap** (`1458553759767289`) counts `ContactIntent`
-  on `/index-he`; add that column in Ads Manager to compare ads. No Google Ads
-  tag on this page, no advanced matching, no CRM upload, no `Lead` event.
+  analytics acceptance is not permission for Meta. No Google Ads tag on this
+  page, no CRM upload.
 - **Business results:** Uriel records actual conversations and held meetings.
-  A tap can open an app without sending a message. The campaign still optimizes
-  for link clicks; the new metric is for reporting, not bidding.
+  A tap can open an app without sending a message.
+
+### What Meta receives, and what each event is for
+
+The page has two goals: the callback form first, WhatsApp second. All four
+events are standard Meta events, so an ad set can optimise for them directly.
+
+| Event | Fires when | Role |
+| --- | --- | --- |
+| `Lead` | `/api/leads` has stored a callback request (`201`) | **Primary goal.** The event to optimise for. |
+| `Contact` | a tap on WhatsApp, the calendar or the email link; carries `channel` | **Secondary goal.** A tap, not a sent message. |
+| `ViewContent` | the prices (`#menu`) come into view, once per load; `content_name: prices` | Mid-funnel signal while leads are few. |
+| `PageView` | the page loads | Audience and landing rate. |
+
+`Lead` is sent twice on purpose: by the pixel in the browser, and by
+`shared/meta-conversions.js` from the server (Conversions API). Both carry the
+same `event_id`, so Meta counts one. The server copy survives ad blockers and
+adds what the browser cannot: SHA-256 hashes of the email, phone, first name
+and country, plus the IP address, user agent and the pixel's own `_fbp` /
+`_fbc` cookies. The page hands the server an event id only while the visitor
+permits Meta; without it, or with `Sec-GPC` / `DNT`, the server sends nothing.
+
+Setup that lives outside the repo:
+
+- `wrangler pages secret put META_CAPI_TOKEN`: the Conversions API token from
+  Events Manager → the dataset → Settings. Without it only the browser copy of
+  `Lead` is sent.
+- To check the server copy, set `META_TEST_EVENT_CODE` to the code shown under
+  Events Manager → Test events, send one enquiry, then remove the variable.
+- `Contact` replaced the custom `ContactIntent` event. The custom conversion
+  **El Fortín · Contact link tap** (`1458553759767289`) was built on
+  `ContactIntent` and counts nothing until its rule is changed to `Contact`.
+  A WhatsApp-only column is a custom conversion on `Contact` with
+  `channel = whatsapp`.
+- Optimising for `Lead` is a campaign setting: the Leads objective, with
+  `Lead` as the ad set's conversion event. Until that is set the ads keep
+  optimising for link clicks, whatever the page reports.
 
 For the pilot, run this against `el-fortin-analytics`:
 

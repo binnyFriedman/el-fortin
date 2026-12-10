@@ -214,13 +214,36 @@ h3,
   color: #e7e0cf;
 }
 
-/* ---------- calm guestbook ---------- */
+/* ---------- guestbook: the callback form first, direct channels second ---------- */
 
+/* Phones read the head, the form, then the direct channels. On wide screens
+   the channels tuck under the head so the form keeps a column to itself. */
 @media (min-width: 900px) {
-  .guestbook--calm {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: center;
+  .guestbook--callback {
+    grid-template-rows: auto 1fr;
+    row-gap: 40px;
   }
+  .guestbook--callback .form {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .guestbook--callback .guestbook__actions {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+.field--full {
+  grid-column: 1 / -1;
+}
+.form__consent {
+  font-family: var(--plates);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--paper-on-walnut);
+}
+.form__consent a {
+  color: inherit;
+  white-space: nowrap;
 }
 .guestbook__sub {
   font-size: clamp(1.0625rem, 2vw, 1.25rem);
@@ -234,10 +257,26 @@ h3,
 .guestbook__actions {
   display: grid;
   justify-items: start;
+  align-content: start;
   gap: 18px;
+}
+.guestbook__or {
+  font-family: var(--plates);
+  font-size: 0.9375rem;
+  color: var(--paper-on-walnut);
 }
 .guestbook__actions .plate {
   gap: 10px;
+}
+/* An outlined plate: a second route that does not compete with the form's button. */
+.plate--quiet {
+  background: transparent;
+  color: var(--ledger);
+  box-shadow: inset 0 0 0 1px var(--brass);
+}
+.plate--quiet:hover {
+  background: rgba(176, 141, 87, 0.16);
+  color: var(--brass-light);
 }
 .plate__wa {
   width: 1.25em;
@@ -246,12 +285,6 @@ h3,
 }
 .guestbook__avatar {
   transform: scaleX(-1);
-}
-@media (min-width: 900px) {
-  .guestbook__actions {
-    justify-self: end;
-    justify-items: end;
-  }
 }
 .guestbook__links {
   display: flex;

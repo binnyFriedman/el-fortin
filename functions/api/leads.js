@@ -1,7 +1,12 @@
 /* POST /api/leads — the only write path for leads from the public form.
-   Order matters: reject, validate, store, then notify. A notification that
-   fails must never cost us the row, so it runs after the response. */
+   Order matters: reject, validate, store, then notify Uriel and report the
+   conversion. Neither may ever cost us the row, so both run after the response. */
 
+import {
+  internationalDigits,
+  metaSignals,
+  reportLeadToMeta,
+} from "../../shared/meta-conversions.js";
 import {
   declaredBodyTooBig,
   isOurSite,
@@ -76,7 +81,9 @@ export async function onRequestPost(context) {
     return json(500, { error: "store_failed" });
   }
 
-  waitUntil(notify(env, lead));
+  const dialable = internationalDigits(lead.phone, request.cf?.country);
+  waitUntil(notify(env, lead, dialable));
+  waitUntil(reportLeadToMeta({ env, request, lead, signals: metaSignals(payload) }));
   return json(201, { ok: true });
 }
 
@@ -96,7 +103,8 @@ function buildLead(payload) {
   const unitType = line(payload.type, 20);
 
   if (!name) return null;
-  if (!isEmail(email) || email.length < 5) return null;
+  /* The callback form asks for a phone and leaves the email optional. */
+  if (email && !isEmail(email)) return null;
   if (!isPhone(phone)) return null;
   if (!SOURCES.includes(source)) return null;
   if (!UNIT_TYPES.includes(unitType)) return null;
@@ -214,17 +222,20 @@ function insertLead(db, lead) {
 
 /* Uriel decides how to answer, so hand him both routes as links rather than
    opening anything for the visitor. */
-function replyLinks(lead) {
+function replyLinks(lead, dialable) {
   const subject = `El Fortín — ${lead.name}`;
   const links = {
-    email: `mailto:${lead.email}?subject=${encodeURIComponent(subject)}`,
+    email: lead.email
+      ? `mailto:${lead.email}?subject=${encodeURIComponent(subject)}`
+      : "",
     whatsapp: "",
   };
 
-  /* wa.me needs a country code and we will not invent one. Leading 00 is the
-     international prefix, so it can go; anything shorter we leave alone and
-     the raw number stays in the body. */
-  const digits = digitsOf(lead.phone).replace(/^00/, "");
+  /* wa.me needs a country code and we will not invent one. `dialable` has it
+     whenever it could be worked out (a local Israeli "054…" becomes "97254…").
+     Failing that, leading 00 is the international prefix, so it can go;
+     anything shorter we leave alone and the raw number stays in the body. */
+  const digits = dialable || digitsOf(lead.phone).replace(/^00/, "");
   if (digits.length >= 8) links.whatsapp = `https://wa.me/${digits}`;
 
   return links;
@@ -284,13 +295,13 @@ function subjectFor(lead) {
 
 /* Make owns the mailboxes it forwards to. We only hand it a finished message
    plus the raw fields, so nothing has to be reassembled downstream. */
-async function notify(env, lead) {
+async function notify(env, lead, dialable) {
   if (!env.MAKE_WEBHOOK_URL) {
     console.warn("MAKE_WEBHOOK_URL not set; lead stored without notification");
     return;
   }
 
-  const links = replyLinks(lead);
+  const links = replyLinks(lead, dialable);
   const form = new URLSearchParams({
     /* Field names the existing Make scenario already maps. */
     name: lead.name,

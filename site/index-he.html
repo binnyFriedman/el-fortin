@@ -35,7 +35,7 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/alef-400-hebrew.woff2" crossorigin />
     <link rel="preload" as="image" href="assets/hero-riba-roja-drone.webp" />
     <link rel="stylesheet" href="assets/desk.css?v=price-includes" />
-    <link rel="stylesheet" href="assets/desk-he.css?v=he-final" />
+    <link rel="stylesheet" href="assets/desk-he.css?v=he-callback" />
     <link rel="stylesheet" href="assets/he-measure.css?v=il4" />
   </head>
   <body>
@@ -258,7 +258,7 @@
         </div>
       </section>
 
-      <section class="guestbook guestbook--calm" id="guestbook" data-section-id="guestbook" aria-labelledby="guestbook-title">
+      <section class="guestbook guestbook--callback" id="guestbook" data-section-id="guestbook" aria-labelledby="guestbook-title">
         <div class="guestbook__head">
           <div class="guestbook__who">
             <img
@@ -275,13 +275,46 @@
             </div>
           </div>
           <p class="guestbook__note">
-            התוכניות, המסמכים המלאים והמודל הפיננסי זמינים בשיחה ישירה — בעברית, בלי אנשי מכירות ובלי מתווכים.
+            השאירו שם וטלפון, ואוריאל יחזור אליכם. התוכניות, המסמכים המלאים והמודל הפיננסי זמינים בשיחה ישירה — בעברית, בלי אנשי מכירות ובלי מתווכים.
           </p>
         </div>
 
+        <form class="form" data-form novalidate>
+          <div class="visually-hidden" aria-hidden="true">
+            <label for="f-company">חברה</label>
+            <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="form__slips">
+            <div class="field">
+              <label for="f-name">שם</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required />
+              <p class="field__error" data-error-for="name" hidden>נא למלא שם.</p>
+            </div>
+            <div class="field">
+              <label for="f-phone">טלפון</label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" required />
+              <p class="field__error" data-error-for="phone" hidden>נא להשאיר מספר שאוריאל יכול להתקשר אליו.</p>
+            </div>
+            <div class="field field--full">
+              <label for="f-email">אימייל (לא חובה)</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" />
+              <p class="field__error" data-error-for="email" hidden>כתובת האימייל נראית לא תקינה.</p>
+            </div>
+          </div>
+          <div class="form__actions">
+            <button class="plate plate--lg" type="submit" data-submit>שאוריאל יחזור אליי</button>
+          </div>
+          <p class="form__consent">
+            בשליחת הפרטים אתם מאשרים שאוריאל יחזור אליכם בטלפון או בוואטסאפ.
+            <a href="privacy-policy-he.html" data-he-policy>מדיניות פרטיות</a>
+          </p>
+          <p class="form__status" data-status role="status" aria-live="polite" hidden></p>
+        </form>
+
         <div class="guestbook__actions">
+          <p class="guestbook__or">מעדיפים לכתוב?</p>
           <a
-            class="plate plate--lg"
+            class="plate plate--quiet"
             href="https://wa.me/34626459818?text=%D7%A9%D7%9C%D7%95%D7%9D%20%D7%90%D7%95%D7%A8%D7%99%D7%90%D7%9C%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%93%D7%A3%20%D7%A9%D7%9C%20%D7%90%D7%9C%20%D7%A4%D7%95%D7%A8%D7%98%D7%99%D7%9F%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%95%D7%93."
             target="_blank"
             rel="noopener noreferrer"
@@ -345,7 +378,7 @@
         <button type="button" id="he-dismiss" aria-label="סגירת הודעת הפרטיות">×</button>
         <p id="he-summary"></p>
         <div id="he-meta-offer" hidden>
-          <p>לאפשר ל־Meta למדוד צפיות ולחיצות ליצירת קשר בעזרת עוגיות פרסום?</p>
+          <p>לאפשר ל־Meta למדוד צפיות, לחיצות ליצירת קשר ופניות בטופס בעזרת עוגיות פרסום?</p>
           <div class="he-actions">
             <button type="button" id="he-meta-yes">לאפשר מדידה ב־Meta</button>
             <button type="button" id="he-meta-no">להמשיך בלי Meta</button>
@@ -363,7 +396,7 @@
       <p>קישורי יצירת הקשר פועלים גם ללא מדידה. אפשר לשנות כל בחירה בנפרד, בכל עת.</p>
       <p id="he-signal" hidden>הדפדפן ביקש שלא לעקוב. אפשרויות המדידה כבויות.</p>
       <label><input id="he-first" type="checkbox" /> <span>מדידת השימוש באתר: שמירת מזהה ביקור, מקור ההגעה ופעילות באתר.</span></label>
-      <label><input id="he-meta" type="checkbox" /> <span>מדידת פרסום באמצעות פיקסל פייסבוק (Meta) ועוגיות פרסום: דיווח על צפייה בעמוד ועל לחיצה לוואטסאפ, ליומן או לדוא״ל, ללא תוכן הפנייה.</span></label>
+      <label><input id="he-meta" type="checkbox" /> <span>מדידת פרסום באמצעות פיקסל פייסבוק (Meta) ועוגיות פרסום: דיווח על צפייה בעמוד, על לחיצה לוואטסאפ, ליומן או לדוא״ל ועל שליחת הטופס. עם שליחת הטופס מועבר ל־Meta גם גיבוב חד־כיווני (hash) של פרטי הקשר שמסרתם, ולא הפרטים עצמם.</span></label>
       <a href="privacy-policy-he.html" data-he-policy>מידע נוסף על המדידה</a>
       <div class="he-actions">
         <button type="button" id="he-save">שמירת בחירות</button>
@@ -446,6 +479,27 @@
       </div>
     </dialog>
 
+    <dialog class="map-dialog receipt-dialog" id="form-received" aria-labelledby="form-received-title" aria-describedby="form-received-copy">
+      <div class="map-dialog__panel receipt">
+        <header class="map-dialog__head">
+          <h2 id="form-received-title">ההודעה התקבלה</h2>
+          <button type="button" class="map-dialog__close" data-received-close aria-label="סגירה">
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div class="receipt__body">
+          <span class="receipt__mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <rect x="6.5" y="6.5" width="35" height="35" />
+              <path d="M16 24.5 21.8 31 33 17" />
+            </svg>
+          </span>
+          <p id="form-received-copy">אוריאל יחזור אליכם.</p>
+          <button type="button" class="plate" data-received-close>סגירה</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog class="map-dialog" id="ext-dialog" aria-labelledby="ext-dialog-title">
       <div class="map-dialog__panel">
         <header class="map-dialog__head">
@@ -478,7 +532,7 @@
       window.__EF_PAGE__ = { pageId: "home_he", pageVersion: "desk", locale: "he" };
     </script>
     <script src="assets/ef-config.js?v=he-measure"></script>
-    <script src="assets/he-measure.js?v=il5" defer></script>
-    <script src="assets/desk.js?v=he3" defer></script>
+    <script src="assets/he-measure.js?v=il6" defer></script>
+    <script src="assets/desk.js?v=he4" defer></script>
   </body>
 </html>

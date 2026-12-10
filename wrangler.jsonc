@@ -12,7 +12,10 @@
     }
   ]
 
-  // MAKE_WEBHOOK_URL and LEAD_IP_SALT are secrets:
+  // MAKE_WEBHOOK_URL, LEAD_IP_SALT and META_CAPI_TOKEN are secrets:
   //   wrangler pages secret put MAKE_WEBHOOK_URL
   //   wrangler pages secret put LEAD_IP_SALT
+  //   wrangler pages secret put META_CAPI_TOKEN
+  // Without META_CAPI_TOKEN leads are stored and notified as usual; only the
+  // server-side copy of the Meta Lead event is skipped.
 }

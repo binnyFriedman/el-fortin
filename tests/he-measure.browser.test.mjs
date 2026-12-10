@@ -141,6 +141,7 @@ async function fixture(t, { origin = prod, query = campaign, stored = {}, signal
     window.fetch = async (url, opts = {}) => {
       audit.fetches.push({url, ...opts, body: opts.body && JSON.parse(opts.body)});
       if (${!!onWire}) return nativeFetch(url, opts);
+      if (url === '/api/leads') return {ok: !window.leadStoreDown};
       if (url !== '/api/he-measure') throw new Error('Unexpected fetch: ' + url);
       if (opts.method === 'POST') return {ok:true};
       const geo = await new Promise(resolve => { window.resolveGeo = resolve; });
@@ -165,7 +166,14 @@ async function fixture(t, { origin = prod, query = campaign, stored = {}, signal
       location.hash = hash;
     });
     window.save = () => document.getElementById('he-save').click();
-    window.posts = () => audit.fetches.filter(x => x.method === 'POST').map(x => x.body);
+    window.posts = () => audit.fetches.filter(x => x.method === 'POST' && x.url === '/api/he-measure').map(x => x.body);
+    window.leads = () => audit.fetches.filter(x => x.url === '/api/leads').map(x => x.body);
+    window.sendCallback = fields => {
+      const form = document.querySelector('[data-form]');
+      for (const [name, value] of Object.entries(fields)) form.elements[name].value = value;
+      form.querySelector('[data-submit]').click();
+    };
+    window.metaEvents = name => audit.deliveredPixel.filter(x => x[1] === name);
     window.measurementChoices = () => Object.fromEntries(${JSON.stringify(measurementKeys)}
       .filter(k => localStorage.getItem(k) !== null).map(k => [k,localStorage.getItem(k)]));
     window.checkedOptions = () => ['he-first','he-meta'].map(id => document.getElementById(id).checked);
@@ -244,7 +252,7 @@ test('new IL visitor: trusted policy starts all three collectors; only anonymous
   assert.deepEqual(await run(`audit.legacy.filter(x=>x.event==='handoff_opened').map(x=>x.channel)`), ['calendar','whatsapp']);
   assert.equal(await run(`audit.legacy.filter(x=>x.event==='page_view').length`), 1);
   assert.deepEqual(await run('audit.deliveredPixel'), [
-    ['track','PageView'], ['trackCustom','ContactIntent',{channel:'calendar'}], ['trackCustom','ContactIntent',{channel:'whatsapp'}],
+    ['track','PageView'], ['track','Contact',{channel:'calendar'}], ['track','Contact',{channel:'whatsapp'}],
   ]);
   const pixelId = await run('window.__EF_CONFIG__.metaPixelId');
   assert.match(pixelId, /^\d+$/);
@@ -269,7 +277,7 @@ test('IL close button dismisses only this session; it does not grant consent loc
   assert.notDeepEqual(await run('Object.entries(sessionStorage)'), before);
   assert.deepEqual(await run('Object.fromEntries(Object.entries(localStorage))'), localBefore);
   assert.deepEqual(await run('measurementChoices()'), {});
-  assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['trackCustom','ContactIntent',{channel:'email'}]]);
+  assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['track','Contact',{channel:'email'}]]);
   await reload();
   await run('resolveGeo(true)');
   await until(`!!window.EFAnalytics && audit.deliveredPixel.length > 0`);
@@ -390,7 +398,7 @@ for (const [stored, expected] of [
     assert.equal(await run(`!!document.querySelector('script[src*="fbevents.js"]')`), meta);
     const metaChannels = stored[metaKey] === 'accepted' && !stored[ilMetaKey] ? ['calendar','email'] : ['email'];
     assert.deepEqual(await run('audit.deliveredPixel'), meta
-      ? [['track','PageView'], ...metaChannels.map(channel => ['trackCustom','ContactIntent',{channel}])] : []);
+      ? [['track','PageView'], ...metaChannels.map(channel => ['track','Contact',{channel}])] : []);
     assert.deepEqual(await run('measurementChoices()'), stored);
   });
 }
@@ -487,7 +495,7 @@ test('outside Israel a new visitor may explicitly enable only Meta without repla
   await until(`audit.deliveredPixel.length > 0`);
   await run(`tap('whatsapp')`);
   assert.ok(await run(`audit.pixel.some(x=>x[0]==='consent' && x[1]==='grant')`));
-  assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['trackCustom','ContactIntent',{channel:'whatsapp'}]]);
+  assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['track','Contact',{channel:'whatsapp'}]]);
   assert.equal(await run(`localStorage.getItem('${metaKey}')`), 'accepted');
   assert.equal(await run('typeof EFAnalytics'), 'undefined');
   assert.deepEqual(await run('posts()'), []);
@@ -557,13 +565,12 @@ test('explicit Pixel starts manual-only; withdrawal clears pending events and bo
   await run(toggle);
   await run(`document.querySelector('[data-cta="masthead_talk"]').click(); tap('calendar');`);
   let calls = await run('audit.pixel');
-  assert.deepEqual(calls.filter(x=>x[0]==='track'), [['track','PageView']]);
-  assert.deepEqual(calls.filter(x=>x[0]==='trackCustom'), [['trackCustom','ContactIntent',{channel:'calendar'}]]);
+  assert.deepEqual(calls.filter(x=>x[0]==='track'), [['track','PageView'],['track','Contact',{channel:'calendar'}]]);
   const pixelId = await run('window.__EF_CONFIG__.metaPixelId');
   assert.deepEqual(calls.filter(x=>x[0]==='set' || x[0]==='init'),
     [['set','autoConfig',false,pixelId],['init',pixelId]]);
   assert.ok(calls.some(x=>x[0]==='consent' && x[1]==='grant'));
-  assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['trackCustom','ContactIntent',{channel:'calendar'}]]);
+  assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['track','Contact',{channel:'calendar'}]]);
   assert.match(await run('document.cookie'), /_fbp=/);
   await openSettings();
   await run(`${toggle}; tap('whatsapp')`);
@@ -580,13 +587,73 @@ test('saved explicit Pixel consent: PageView then only post-consent handoffs, in
   await until(`!!document.querySelector('script[src*="fbevents.js"]')`);
   await run(`tap('email')`);
   releasePixel();
-  await until(`audit.deliveredPixel.filter(x=>x[0]==='trackCustom').length===2`);
+  await until(`audit.deliveredPixel.filter(x=>x[1]==='Contact').length===2`);
   await run(`tap('calendar')`);
   assert.deepEqual(await run('audit.deliveredPixel'), [
-    ['track','PageView'], ['trackCustom','ContactIntent',{channel:'whatsapp'}],
-    ['trackCustom','ContactIntent',{channel:'email'}], ['trackCustom','ContactIntent',{channel:'calendar'}],
+    ['track','PageView'], ['track','Contact',{channel:'whatsapp'}],
+    ['track','Contact',{channel:'email'}], ['track','Contact',{channel:'calendar'}],
   ]);
   assert.deepEqual(await run('posts()'), []);
+});
+
+test('callback form: a name and a phone suffice; Meta gets one Lead, with the id the server got, only once stored', async t => {
+  const { run, until } = await fixture(t);
+  await run('resolveGeo(true)');
+  await until(`metaEvents('PageView').length === 1`);
+  await run(`sendCallback({})`);
+  assert.deepEqual(await run(`['name','phone','email'].map(field => !document.querySelector('[data-error-for="'+field+'"]').hidden)`),
+    [true,true,false]);
+  await run(`sendCallback({ name:'דנה', phone:'054-1234567', email:'dana@' })`);
+  assert.equal(await run(`document.querySelector('[data-error-for="email"]').hidden`), false);
+  assert.deepEqual(await run('leads()'), []);
+
+  await run(`window.leadStoreDown = true; sendCallback({ email:'' })`);
+  await until(`document.querySelector('[data-status]').classList.contains('is-error')`);
+  assert.equal(await run(`document.querySelector('[data-status] a').hostname`), 'wa.me');
+  assert.deepEqual(await run(`metaEvents('Lead')`), []);
+
+  await run(`window.leadStoreDown = false; sendCallback({})`);
+  await until(`document.getElementById('form-received').open`);
+  const [lost, stored] = await run('leads()');
+  assert.match(stored.meta_event_id, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  assert.notEqual(stored.meta_event_id, lost.meta_event_id);
+  const { name, phone, email, source, fbp, fbc } = stored;
+  assert.deepEqual({ name, phone, email, source, fbp, fbc },
+    { name:'דנה', phone:'054-1234567', email:'', source:'short', fbp:'fixture', fbc:'fixture' });
+  assert.equal(new URL(stored.page).pathname, '/index-he');
+  assert.deepEqual(await run(`metaEvents('Lead')`), [['track','Lead',{},{eventID:stored.meta_event_id}]]);
+  assert.equal(await run(`document.querySelector('[data-form]').elements.name.value`), '');
+});
+
+test('outside IL without opt-in the callback form still works and tells Meta nothing', async t => {
+  const { run, until, urls } = await fixture(t);
+  await run(`resolveGeo(false)`);
+  await until(`document.getElementById('he-dismiss').getClientRects().length > 0`);
+  await run(`sendCallback({ name:'Dana', phone:'+49 30 1234567' })`);
+  await until(`document.getElementById('form-received').open`);
+  const [lead] = await run('leads()');
+  assert.deepEqual(Object.keys(lead).filter(key => /meta|fb/.test(key)), []);
+  assert.equal(await run(`typeof fbq`), 'undefined');
+  assert.ok(!urls.some(url => /facebook|analytics\.js/.test(url)));
+});
+
+test('reaching the prices tells Meta once, and only a visitor Meta may measure', async t => {
+  const showPrices = `document.getElementById('menu').scrollIntoView({behavior:'instant'}); window.dispatchEvent(new Event('scroll'))`;
+  const { run, until } = await fixture(t);
+  await run('resolveGeo(true)');
+  await until(`metaEvents('PageView').length === 1`);
+  assert.deepEqual(await run(`metaEvents('ViewContent')`), []);
+  await run(showPrices);
+  await until(`metaEvents('ViewContent').length > 0`);
+  await run(`window.scrollTo({top:0,behavior:'instant'}); ${showPrices}`);
+  assert.deepEqual(await run('audit.deliveredPixel'), [['track','PageView'],['track','ViewContent',{content_name:'prices'}]]);
+
+  const refused = await fixture(t, { stored:{ [metaKey]:'rejected' } });
+  await refused.run(`resolveGeo(true)`);
+  await refused.until(`posts().some(x=>x.event==='page_view')`);
+  await refused.run(showPrices);
+  await refused.until(`posts().some(x=>x.event==='section_seen' && x.detail==='menu')`);
+  assert.equal(await refused.run(`typeof fbq`), 'undefined');
 });
 
 test('preview never loads Pixel; spoofed campaign is other', async t => {

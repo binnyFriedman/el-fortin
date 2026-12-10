@@ -49,6 +49,11 @@
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event, detail, variant })
     }).catch(() => {});
   }
+  // Visible even on phones where a tall section never fits entirely on screen.
+  function inView(element) {
+    const rect = element.getBoundingClientRect();
+    return rect.height > 0 && rect.top < innerHeight && rect.bottom > 0;
+  }
   const unseen = ['top', 'figures', 'project', 'apartments', 'menu', 'floor', 'guestbook']
     .map(id => ({ id, section: document.getElementById(id) })).filter(item => item.section);
   const buckets = [25, 50, 75, 100];
@@ -60,10 +65,8 @@
       count('page_view', '');
     }
     if (document.hidden) return;
-    // Visible even on phones where a tall section never fits entirely on screen.
     for (let i = unseen.length - 1; i >= 0; i--) {
-      const rect = unseen[i].section.getBoundingClientRect();
-      if (rect.height && rect.top < innerHeight && rect.bottom > 0) {
+      if (inView(unseen[i].section)) {
         count('section_seen', unseen[i].id);
         unseen.splice(i, 1);
       }
@@ -110,7 +113,18 @@
   let pixelStatus = 'idle', pixelActive = false, pixelInitialized = false;
   let pixelRevoked = false;
   let metaViewSent = false;
-  let metaHandoffs = [];
+  // Standard events, so an ad set can optimise for them directly.
+  const contactEvent = channel => ['track', 'Contact', { channel }];
+  // fbq commands held while the SDK downloads; withdrawal discards them.
+  let metaPending = [];
+  // False when the event went nowhere: not permitted, or no SDK to carry it.
+  function sendToMeta(command) {
+    if (!metaAllowed()) return false;
+    if (pixelStatus === 'ready' && pixelActive) window.fbq(...command);
+    else if (pixelStatus === 'loading') metaPending.push(command);
+    else return false;
+    return true;
+  }
   function clearMetaCookies() {
     if (!production) return;
     for (const name of ['_fbp', '_fbc']) {
@@ -121,7 +135,7 @@
   }
   function syncPixel() {
     if (!metaAllowed()) {
-      metaHandoffs = [];
+      metaPending = [];
       if (pixelActive) {
         window.fbq('consent', 'revoke');
         pixelRevoked = true;
@@ -154,9 +168,9 @@
       script.onload = () => {
         pixelStatus = typeof fbq.callMethod === 'function' ? 'ready' : 'failed';
         if (pixelStatus === 'ready' && metaAllowed()) activatePixel();
-        else metaHandoffs = [];
+        else metaPending = [];
       };
-      script.onerror = () => { pixelStatus = 'failed'; metaHandoffs = []; };
+      script.onerror = () => { pixelStatus = 'failed'; metaPending = []; };
       document.head.appendChild(script);
     }
     if (pixelActive) return;
@@ -173,9 +187,27 @@
     // The regional default is not an affirmative consent event.
     if (pixelRevoked) { fbq('consent', 'grant'); pixelRevoked = false; }
     if (!metaViewSent) { fbq('track', 'PageView'); metaViewSent = true; }
-    for (const channel of metaHandoffs) fbq('trackCustom', 'ContactIntent', { channel });
-    metaHandoffs = [];
+    for (const command of metaPending) fbq(...command);
+    metaPending = [];
   }
+
+  // Reaching the prices is the mid-funnel signal Meta can learn from while leads are still few.
+  const prices = document.getElementById('menu');
+  let pricesReported = false;
+  function reportPricesSeen() {
+    if (pricesReported || !prices || document.hidden || !inView(prices)) return;
+    pricesReported = sendToMeta(['track', 'ViewContent', { content_name: 'prices' }]);
+  }
+
+  // desk.js asks for these just before it posts a lead and confirms once the lead is
+  // stored. The server sends Meta the same event id, and Meta keeps one of the two copies.
+  const cookie = name => (document.cookie.split('; ').find(pair => pair.startsWith(name + '=')) || '')
+    .slice(name.length + 1);
+  window.EFMeta = {
+    leadSignals: () => metaAllowed()
+      ? { eventId: crypto.randomUUID(), fbp: cookie('_fbp'), fbc: cookie('_fbc') } : null,
+    leadStored: eventId => { sendToMeta(['track', 'Lead', {}, { eventID: eventId }]); },
+  };
 
   let earlyHandoffs = [];
   function handoff(event) {
@@ -186,10 +218,7 @@
     if (!(channel === 'email' && link.protocol === 'mailto:') &&
         !(channel === 'whatsapp' && link.protocol === 'https:' && link.hostname === 'wa.me') &&
         !(channel === 'calendar' && link.protocol === 'https:' && link.hostname === 'calendar.app.google')) return;
-    if (metaAllowed()) {
-      if (pixelStatus === 'ready' && pixelActive) window.fbq('trackCustom', 'ContactIntent', { channel });
-      else if (pixelStatus === 'loading') metaHandoffs.push(channel);
-    }
+    sendToMeta(contactEvent(channel));
     if (policy === 'pending') {
       const anonymous = anonymousChoice(), legacy = choices.legacy === 'accepted';
       earlyHandoffs.push({ channel, anonymous, legacy, detail: detailChoice(), meta: metaChoice() });
@@ -300,6 +329,7 @@
     startLegacy();
     measureViewport();
     syncPixel();
+    reportPricesSeen();
   }
   function restoreChoices() {
     readChoices();
@@ -316,9 +346,13 @@
     if (event.key === null || Object.values(keys).includes(event.key)) restoreChoices();
   });
   window.addEventListener('pageshow', event => { if (event.persisted) restoreChoices(); });
-  window.addEventListener('scroll', measureViewport, { passive: true });
-  window.addEventListener('resize', measureViewport);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) measureViewport(); });
+  function viewportChanged() {
+    measureViewport();
+    reportPricesSeen();
+  }
+  window.addEventListener('scroll', viewportChanged, { passive: true });
+  window.addEventListener('resize', viewportChanged);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) viewportChanged(); });
 
   function finishPolicy(il) {
     if (policy !== 'pending') return;
@@ -332,7 +366,7 @@
     for (const item of earlyHandoffs) {
       if (anonymousAllowed() && item.anonymous) count('handoff_opened', item.channel);
       if (legacyAllowed() && (il ? item.detail : item.legacy)) legacyHandoffs.push(item.channel);
-      if (metaAllowed() && item.meta && pixelStatus === 'loading') metaHandoffs.push(item.channel);
+      if (metaAllowed() && item.meta && pixelStatus === 'loading') metaPending.push(contactEvent(item.channel));
     }
     earlyHandoffs = [];
   }
