@@ -63,11 +63,13 @@ Setup that lives outside the repo:
   `Lead` is sent.
 - To check the server copy, set `META_TEST_EVENT_CODE` to the code shown under
   Events Manager → Test events, send one enquiry, then remove the variable.
-- `Contact` replaced the custom `ContactIntent` event. The custom conversion
-  **El Fortín · Contact link tap** (`1458553759767289`) was built on
-  `ContactIntent` and counts nothing until its rule is changed to `Contact`.
-  A WhatsApp-only column is a custom conversion on `Contact` with
-  `channel = whatsapp`.
+- `Contact` replaced the custom `ContactIntent` event, and a custom
+  conversion's rule cannot be edited, so two new ones were created on
+  `Contact`, both limited to `/index-he`:
+  **El Fortín · Contact tap (HE)** (`2376715466457161`), any channel, and
+  **El Fortín · WhatsApp tap (HE)** (`1864547058196234`),
+  `channel = whatsapp`. The older **El Fortín · Contact link tap**
+  (`1458553759767289`) was built on `ContactIntent` and stops counting.
 - Optimising for `Lead` is a campaign setting: the Leads objective, with
   `Lead` as the ad set's conversion event. Until that is set the ads keep
   optimising for link clicks, whatever the page reports.
