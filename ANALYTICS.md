@@ -23,16 +23,14 @@ Contact links and forms work without any measurement.
   direct traffic and unrecognised campaign tags. Outside Israel (or when
   location is unavailable), first-party visit tracking remains opt-in.
 - **Meta’s numbers:** the [El Fortín website pixel](https://business.facebook.com/events_manager2/list/dataset/1860780188580836/overview)
-  is attached to all six ads in account `934438696326739`. For a visitor
-  identified by the edge as connecting from Israel, anonymous totals, detailed
-  events (`site_events`) and Meta all run. The on-page notice’s **מסכים**
-  button only dismisses the notice for the tab; it does not turn measurement
-  on or off, and there is no on-site opt-out. Browser DNT / GPC are ignored.
-  The Israeli page links to a [static privacy policy](site/privacy-policy-he.html).
-  Anonymous totals overlap with detailed events: don't add them. Outside Israel
-  or on a failed lookup, the existing opt-in applies. An old analytics
-  acceptance is not permission for Meta. No Google Ads tag on this page, no
-  CRM upload.
+  is attached to all six ads in account `934438696326739`. On `/index-he`,
+  detailed events (`site_events`) and Meta always run. Anonymous totals still
+  require an Israeli edge connection. The notice is informational only
+  (**הבנתי** dismisses it for the tab); there is no opt-in, opt-out, or
+  settings UI. Browser DNT / GPC are ignored. Privacy details live in the
+  [static Hebrew privacy policy](site/privacy-policy-he.html). Anonymous
+  totals overlap with detailed events: don't add them. No Google Ads tag on
+  this page, no CRM upload.
 - **Business results:** Uriel records actual conversations and held meetings.
   A tap can open an app without sending a message.
 
@@ -53,9 +51,9 @@ events are standard Meta events, so an ad set can optimise for them directly.
 same `event_id`, so Meta counts one. The server copy survives ad blockers and
 adds what the browser cannot: SHA-256 hashes of the email, phone, first name
 and country, plus the IP address, user agent and the pixel's own `_fbp` /
-`_fbc` cookies. The page hands the server an event id while Meta measurement
-is on (always in Israel; opt-in elsewhere). Without that signal, or without
-`META_CAPI_TOKEN`, the server sends nothing.
+`_fbc` cookies. The page hands the server an event id on every production
+visit. Without that signal, or without `META_CAPI_TOKEN`, the server sends
+nothing.
 
 Setup that lives outside the repo:
 

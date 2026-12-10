@@ -1,30 +1,14 @@
-/* Hebrew landing only. In Israel measurement runs with the notice; outside
-   Israel first-party and Meta stay opt-in. Browser DNT / GPC are ignored. */
+/* Hebrew landing only. Measurement always runs. The notice is informational:
+   הבנתי dismisses it for the tab. No opt-in, no opt-out, no settings. */
 (() => {
   'use strict';
   const endpoint = '/api/he-measure';
   const privateFetch = { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', mode: 'same-origin', redirect: 'error' };
-  const keys = { legacy: 'ef_analytics_consent', anonymous: 'ef_he_aggregate_consent', detail: 'ef_he_detail_consent', meta: 'ef_he_meta_consent_v1', ilMeta: 'ef_il_pixel_preference' };
-  const noticeKey = 'ef_il_notice_closed';
-  const choices = {};
-  function readChoices() {
-    for (const [name, key] of Object.entries(keys)) {
-      try { choices[name] = localStorage.getItem(key); } catch { /* Use this document's choice. */ }
-    }
-  }
-  function choose(name, enabled) {
-    choices[name] = enabled ? 'accepted' : 'rejected';
-    try { localStorage.setItem(keys[name], choices[name]); } catch { /* In-memory only. */ }
-  }
-  readChoices();
-  let policy = 'pending';
-  // Israel: always measure. Outside Israel: only what the visitor turned on.
-  const anonymousAllowed = () => policy === 'anonymous';
-  const detailChoice = () => policy === 'anonymous' ||
-    (choices.legacy !== 'rejected' && choices.detail === 'accepted');
-  const legacyAllowed = () => policy === 'anonymous' ||
-    (policy === 'opt-in' && choices.legacy === 'accepted');
-  window.__EF_PAGE__.legacyAnalyticsAllowed = legacyAllowed;
+  const noticeKey = 'ef_he_notice_closed';
+
+  let ready = false;
+  let israel = false;
+  window.__EF_PAGE__.legacyAnalyticsAllowed = () => ready;
 
   function campaignVariant() {
     const query = new URLSearchParams(location.search);
@@ -35,13 +19,15 @@
       ? creative : 'other';
   }
   const variant = campaignVariant();
+
+  /* Anonymous totals only land for Israeli edge connections; the API refuses others. */
   function count(event, detail) {
-    if (!anonymousAllowed()) return;
+    if (!ready || !israel) return;
     fetch(endpoint, { ...privateFetch, method: 'POST', keepalive: true,
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event, detail, variant })
     }).catch(() => {});
   }
-  // Visible even on phones where a tall section never fits entirely on screen.
+
   function inView(element) {
     const rect = element.getBoundingClientRect();
     return rect.height > 0 && rect.top < innerHeight && rect.bottom > 0;
@@ -51,7 +37,7 @@
   const buckets = [25, 50, 75, 100];
   let countedView = false;
   function measureViewport() {
-    if (!anonymousAllowed()) return;
+    if (!ready || !israel) return;
     if (!countedView) {
       countedView = true;
       count('page_view', '');
@@ -68,17 +54,16 @@
     while (buckets.length && depth >= buckets[0]) count('scroll_depth', String(buckets.shift()));
   }
 
-  // The detailed collector never starts on anonymous counts alone.
   let legacyLoading = false;
   let legacyHandoffs = [];
   function startLegacy() {
-    if (!legacyAllowed() || legacyLoading || window.EFAnalytics) return;
+    if (!ready || legacyLoading || window.EFAnalytics) return;
     legacyLoading = true;
     const script = document.createElement('script');
     script.src = 'assets/analytics.js?v=he-managed';
     script.onload = () => {
       legacyLoading = false;
-      if (legacyAllowed() && window.EFAnalytics && legacyHandoffs.length) {
+      if (window.EFAnalytics && legacyHandoffs.length) {
         for (const channel of legacyHandoffs) {
           window.EFAnalytics.track('handoff_opened', { channel, cta_id: 'direct_' + channel });
         }
@@ -89,27 +74,14 @@
     script.onerror = () => { legacyLoading = false; legacyHandoffs = []; };
     document.head.appendChild(script);
   }
-  function clearLegacyData() {
-    try { localStorage.removeItem('ef_attr'); } catch { /* Storage can be disabled. */ }
-    try { sessionStorage.removeItem('ef_visit_id'); } catch { /* Ditto. */ }
-  }
 
   const production = location.origin === 'https://invest.elfortincapital.com';
   const pixelId = String((window.__EF_CONFIG__ || {}).metaPixelId || '');
-  function metaChoice() {
-    // Israel always measures. Elsewhere a saved Meta accept applies even while
-    // the country lookup is still pending, so early taps are not dropped.
-    return policy === 'anonymous' || choices.meta === 'accepted';
-  }
-  const metaAllowed = () => policy !== 'pending' && production && /^\d+$/.test(pixelId) && metaChoice();
+  const metaAllowed = () => ready && production && /^\d+$/.test(pixelId);
   let pixelStatus = 'idle', pixelActive = false, pixelInitialized = false;
-  let pixelRevoked = false;
   let metaViewSent = false;
-  // Standard events, so an ad set can optimise for them directly.
   const contactEvent = channel => ['track', 'Contact', { channel }];
-  // fbq commands held while the SDK downloads; withdrawal discards them.
   let metaPending = [];
-  // False when the event went nowhere: not permitted, or no SDK to carry it.
   function sendToMeta(command) {
     if (!metaAllowed()) return false;
     if (pixelStatus === 'ready' && pixelActive) window.fbq(...command);
@@ -117,29 +89,10 @@
     else return false;
     return true;
   }
-  function clearMetaCookies() {
-    if (!production) return;
-    for (const name of ['_fbp', '_fbc']) {
-      for (const scope of ['', '; Domain=invest.elfortincapital.com', '; Domain=elfortincapital.com']) {
-        document.cookie = name + '=; Path=/; Max-Age=0; Secure' + scope;
-      }
-    }
-  }
   function syncPixel() {
-    if (!metaAllowed()) {
-      metaPending = [];
-      if (pixelActive) {
-        window.fbq('consent', 'revoke');
-        pixelRevoked = true;
-        clearMetaCookies();
-      }
-      pixelActive = false;
-      return;
-    }
+    if (!metaAllowed()) return;
     if (pixelStatus === 'idle') {
       pixelStatus = 'loading';
-      // The SDK expects the standard fbq stub. Only a revoke enters its queue.
-      // Keep tracking commands here until load so withdrawal can discard them.
       const fbq = window.fbq = function () {
         if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
         else fbq.queue.push(arguments);
@@ -149,10 +102,6 @@
       fbq.loaded = true;
       fbq.version = '2.0';
       fbq.queue = [];
-      if (policy !== 'anonymous') {
-        fbq('consent', 'revoke');
-        pixelRevoked = true;
-      }
       const script = document.createElement('script');
       script.async = true;
       script.referrerPolicy = 'no-referrer';
@@ -172,18 +121,15 @@
   function activatePixel() {
     const fbq = window.fbq;
     if (!pixelInitialized) {
-      fbq('set', 'autoConfig', false, pixelId); // Manual events only; no button or page metadata.
+      fbq('set', 'autoConfig', false, pixelId);
       fbq('init', pixelId);
       pixelInitialized = true;
     }
-    // The regional default is not an affirmative consent event.
-    if (pixelRevoked) { fbq('consent', 'grant'); pixelRevoked = false; }
     if (!metaViewSent) { fbq('track', 'PageView'); metaViewSent = true; }
     for (const command of metaPending) fbq(...command);
     metaPending = [];
   }
 
-  // Reaching the prices is the mid-funnel signal Meta can learn from while leads are still few.
   const prices = document.getElementById('menu');
   let pricesReported = false;
   function reportPricesSeen() {
@@ -191,8 +137,6 @@
     pricesReported = sendToMeta(['track', 'ViewContent', { content_name: 'prices' }]);
   }
 
-  // desk.js asks for these just before it posts a lead and confirms once the lead is
-  // stored. The server sends Meta the same event id, and Meta keeps one of the two copies.
   const cookie = name => (document.cookie.split('; ').find(pair => pair.startsWith(name + '=')) || '')
     .slice(name.length + 1);
   window.EFMeta = {
@@ -211,134 +155,59 @@
         !(channel === 'whatsapp' && link.protocol === 'https:' && link.hostname === 'wa.me') &&
         !(channel === 'calendar' && link.protocol === 'https:' && link.hostname === 'calendar.app.google')) return;
     sendToMeta(contactEvent(channel));
-    if (policy === 'pending') {
-      earlyHandoffs.push({
-        channel,
-        anonymous: true,
-        legacy: choices.legacy === 'accepted',
-        detail: detailChoice(),
-        meta: metaChoice(),
-      });
+    if (!ready) {
+      earlyHandoffs.push(channel);
     } else {
-      if (anonymousAllowed()) count('handoff_opened', channel);
-      if (legacyAllowed() && legacyLoading && !window.EFAnalytics) legacyHandoffs.push(channel);
+      count('handoff_opened', channel);
+      if (legacyLoading && !window.EFAnalytics) legacyHandoffs.push(channel);
     }
-    // Once loaded, desk.js itself calls EFAnalytics for the legacy collector.
   }
   document.addEventListener('click', handoff);
 
   const byId = id => document.getElementById(id);
-  const notice = byId('he-notice'), settings = byId('he-settings');
-  const basic = byId('he-basic-notice'), basicCopy = byId('he-basic-copy');
-  const loadingCopy = basicCopy.textContent;
-  const first = byId('he-first'), advertising = byId('he-meta');
+  const notice = byId('he-notice');
+  const basic = byId('he-basic-notice');
   let dismissed = false;
   let closedInTab = false;
   try { closedInTab = sessionStorage.getItem(noticeKey) === '1'; } catch { /* Optional display preference. */ }
+
   function refreshNotice() {
-    const il = policy === 'anonymous';
-    const alreadyChose = il ? false : choices.legacy;
-    // The static notice can be read and dismissed even without this script.
-    // Agreeing only hides it; Israeli measurement does not wait on the button.
     const review = location.hash === '#privacy-notice';
-    const informed = policy === 'pending' || (review && (il ? closedInTab : alreadyChose));
-    basicCopy.textContent = review && alreadyChose ? 'העדפות הפרטיות שלכם נשמרו.' : loadingCopy;
-    basic.hidden = Boolean(dismissed || !informed);
-    notice.hidden = Boolean(dismissed || !basic.open || informed || alreadyChose || (il && closedInTab && !review));
-    byId('he-il-notice').hidden = !il;
-    byId('he-other-notice').hidden = il;
-    byId('he-summary').textContent = 'מדידת השימוש באתר ומדידת פרסום ב־Meta הן לבחירתכם בלבד.';
-    byId('he-meta-offer').hidden = Boolean(choices.meta) || choices.legacy === 'rejected';
+    const showBasic = !dismissed && (!ready || (review && closedInTab));
+    basic.hidden = !showBasic;
+    notice.hidden = Boolean(dismissed || !basic.open || showBasic || (closedInTab && !review));
   }
-  function refreshSettings() {
-    byId('he-signal').hidden = true;
-    first.disabled = false;
-    first.checked = legacyAllowed();
-    advertising.disabled = false;
-    advertising.checked = metaChoice();
-  }
-  function closeSettings() {
-    if (typeof settings.close === 'function') settings.close();
-    else settings.removeAttribute('open');
-  }
-  function openSettings() {
-    if (policy !== 'opt-in' || settings.open) return;
-    refreshSettings();
-    if (typeof settings.showModal === 'function') settings.showModal();
-    else settings.setAttribute('open', '');
-  }
-  document.querySelectorAll('[data-consent-settings]').forEach(button => button.addEventListener('click', openSettings));
+
   window.addEventListener('hashchange', () => {
     if (location.hash === '#privacy-notice') {
       dismissed = false;
       basic.open = true;
       refreshNotice();
-    } else if (location.hash === '#privacy-settings' && !settings.open) openSettings();
+    }
   });
-  byId('he-il-close').onclick = () => {
+  byId('he-notice-ok').onclick = () => {
     dismissed = true;
     closedInTab = true;
     try { sessionStorage.setItem(noticeKey, '1'); } catch { /* Still closed for this view. */ }
     refreshNotice();
   };
-  byId('he-dismiss').onclick = () => { dismissed = true; refreshNotice(); };
-  function answerMeta(enabled) {
-    if (policy !== 'opt-in') return;
-    setExplicitMetaChoice(enabled);
-    dismissed = true;
-    applyChoices();
-  }
-  byId('he-meta-yes').onclick = () => answerMeta(true);
-  byId('he-meta-no').onclick = () => answerMeta(false);
-  function setExplicitMetaChoice(enabled) {
-    choose('meta', enabled);
-    if (choices.ilMeta) choose('ilMeta', enabled);
-  }
-  byId('he-cancel').onclick = closeSettings;
-  byId('he-save').onclick = () => {
-    if (policy !== 'opt-in' || !settings.open) return;
-    dismissed = true;
-    choose('legacy', first.checked);
-    if (!first.checked) clearLegacyData();
-    if (advertising.checked !== (choices.meta === 'accepted')) {
-      setExplicitMetaChoice(advertising.checked);
-    }
-    if (!advertising.checked && !pixelActive) clearMetaCookies();
-    closeSettings();
-    applyChoices();
-  };
-  function applyChoices() {
+
+  function startMeasuring() {
+    if (ready) return;
+    ready = true;
     refreshNotice();
-    // The old collector retains its visit in memory. Drop unsent events before
-    // reloading on withdrawal, exactly as its own consent UI does.
-    if (!legacyAllowed() && window.EFAnalytics) {
-      window.EFAnalytics.flush();
-      clearLegacyData();
-      if (!metaAllowed()) syncPixel();
-      location.reload();
-      return;
-    }
-    if (!legacyAllowed()) legacyHandoffs = [];
     startLegacy();
     measureViewport();
     syncPixel();
     reportPricesSeen();
-  }
-  function restoreChoices() {
-    readChoices();
-    for (const item of earlyHandoffs) {
-      item.anonymous = true;
-      item.legacy &&= choices.legacy === 'accepted';
-      item.detail &&= detailChoice();
-      item.meta &&= metaChoice();
+    for (const channel of earlyHandoffs) {
+      count('handoff_opened', channel);
+      if (legacyLoading && !window.EFAnalytics) legacyHandoffs.push(channel);
+      if (metaAllowed() && pixelStatus === 'loading') metaPending.push(contactEvent(channel));
     }
-    applyChoices();
-    if (settings.open) refreshSettings();
+    earlyHandoffs = [];
   }
-  window.addEventListener('storage', event => {
-    if (event.key === null || Object.values(keys).includes(event.key)) restoreChoices();
-  });
-  window.addEventListener('pageshow', event => { if (event.persisted) restoreChoices(); });
+
   function viewportChanged() {
     measureViewport();
     reportPricesSeen();
@@ -347,36 +216,17 @@
   window.addEventListener('resize', viewportChanged);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) viewportChanged(); });
 
-  function finishPolicy(il) {
-    if (policy !== 'pending') return;
-    policy = il ? 'anonymous' : 'opt-in';
-    byId('he-footer-settings').hidden = il;
-    const policyUrl = il ? 'privacy-policy-he.html' : 'privacy-policy-en.html';
-    document.querySelectorAll('[data-he-policy]').forEach(link => { link.href = policyUrl; });
-    if (location.hash === '#privacy-settings') openSettings();
-    applyChoices();
-    for (const item of earlyHandoffs) {
-      if (anonymousAllowed() && item.anonymous) count('handoff_opened', item.channel);
-      // Pre-lookup taps only had anonymous permission; detailed and Meta start after.
-      if (legacyAllowed() && (il ? item.detail : item.legacy)) legacyHandoffs.push(item.channel);
-      if (metaAllowed() && item.meta && pixelStatus === 'loading') {
-        metaPending.push(contactEvent(item.channel));
-      }
-    }
-    earlyHandoffs = [];
-  }
   refreshNotice();
-  const timeout = setTimeout(() => finishPolicy(false), 3000);
+  const timeout = setTimeout(() => startMeasuring(), 3000);
   (async () => {
-    let il = false;
     try {
       const res = await fetch(endpoint, { ...privateFetch, method: 'GET' });
       if (res.ok) {
         const region = await res.json();
-        il = region.noticeOnly === true;
+        israel = region.noticeOnly === true;
       }
-    } catch { /* Unknown country or unavailable endpoint: opt-in only. */ }
+    } catch { /* Counters stay off; Meta and detailed analytics still start. */ }
     clearTimeout(timeout);
-    finishPolicy(il);
+    startMeasuring();
   })();
 })();
