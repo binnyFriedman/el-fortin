@@ -91,6 +91,28 @@ observations, not a broken ad. Never add these totals to Meta’s attributed
 events: the same consenting visitor can appear in both. The first-party data
 also includes visitors who did not permit Meta measurement.
 
+## Replaying a visit
+
+A detailed visit (`site_events`) also leaves a tape: a `replay_point` row each
+time the page moves, and every five seconds while it rests. Recording stops
+after **three minutes** of time on screen (a tab left open does not keep
+writing). Each row holds how far down the page was (`depth`, 0–100), the
+section filling most of the screen (`section_id`), the time the page had been
+on screen (`seconds`; a hidden tab adds nothing), and when it happened
+(`occurred_at`). The gap between two rows is how long the visitor stayed there.
+The visit's ad is on every row (`utm_content`); Meta reports age and gender per
+ad, never per visitor.
+
+```sh
+node tools/replay/replay.mjs           # visits on the live site
+node tools/replay/replay.mjs --local   # visits recorded by `wrangler pages dev` on this machine
+```
+
+The player scrolls the page the way that visitor scrolled it, and lists the
+time on each section. It runs only on this machine and records nothing: the
+page inside it has no `/api`. The tape holds scroll position, not the size of
+the visitor's screen, so the player shows a standard phone, tablet, or desktop.
+
 ## The one Google Ads conversion
 
 Account `AW-18098845262` (El Fortín `664-073-0266`), conversion **Submit lead form**

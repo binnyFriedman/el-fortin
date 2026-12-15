@@ -229,6 +229,48 @@ test('outside IL: Meta and detailed analytics still run; anonymous counters stay
   ]);
 });
 
+test('a measured visit leaves a tape: where it opened, each move, and when each one happened', async t => {
+  const { run, until } = await fixture(t);
+  const scrollToShare = share => run(`window.scrollTo({top:(document.documentElement.scrollHeight-innerHeight)*${share},behavior:'instant'})`);
+  await run('resolveGeo(true)');
+  // The opening frame leaves with the page view, before anything moves.
+  await until(`audit.legacy.some(x=>x.event==='replay_point')`);
+  await scrollToShare(0.5);
+  await delay(400);
+  await scrollToShare(1);
+  await delay(400);
+  await run(`window.dispatchEvent(new Event('pagehide'))`);
+  await until(`audit.legacy.filter(x=>x.event==='replay_point' && x.depth===100).length === 2`);
+  const tape = await run(`audit.legacy.filter(x=>x.event==='replay_point')`);
+  assert.deepEqual(tape.map(frame => frame.depth), [0, 50, 100, 100]);
+  assert.deepEqual([tape[0].section_id, tape.at(-1).section_id], ['top', 'guestbook']);
+  // Frames are sent in batches; each still carries the moment it was taken.
+  const stamps = tape.map(frame => Date.parse(frame.occurred_at));
+  assert.ok(stamps.every((at, i) => i === 0 || at > stamps[i - 1]));
+  assert.ok(tape.every(frame => Number.isInteger(frame.seconds) && frame.utm_content === 'return8'));
+  assert.equal(new Set(tape.map(frame => frame.visit_id)).size, 1);
+});
+
+test('the tape stops after its reading-time cap; later scrolls add nothing', async t => {
+  const { run, until } = await fixture(t);
+  // Short cap so the test does not wait the real three minutes.
+  await run('window.__EF_PAGE__.tapeMaxMs = 700');
+  await run('resolveGeo(true)');
+  await until(`audit.legacy.some(x=>x.event==='replay_point')`);
+  await delay(800);
+  // The next sample notices the cap, writes a last frame, and stops.
+  await run(`window.scrollTo({top:(document.documentElement.scrollHeight-innerHeight)*0.3,behavior:'instant'})`);
+  await until(`audit.legacy.filter(x=>x.event==='replay_point').length >= 2`);
+  const before = await run(`audit.legacy.filter(x=>x.event==='replay_point').length`);
+  await run(`window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})`);
+  await delay(500);
+  await run(`window.dispatchEvent(new Event('pagehide'))`);
+  await delay(100);
+  const after = await run(`audit.legacy.filter(x=>x.event==='replay_point')`);
+  assert.equal(after.length, before);
+  assert.ok(after.every(frame => frame.seconds <= 1));
+});
+
 test('DNT and GPC do not change the notice or stop measurement', async t => {
   for (const signal of ['doNotTrack', 'globalPrivacyControl']) {
     const { run, until } = await fixture(t, { signal });

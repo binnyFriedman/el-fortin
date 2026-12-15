@@ -9,6 +9,22 @@ const ALLOWED_HOSTS = [
   "127.0.0.1",
 ];
 
+/* A phone on the same Wi‑Fi can open the local server by LAN IP. Only the
+   same host the API was called on is accepted, so this never opens production. */
+function isPrivateHost(hostname) {
+  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") {
+    return true;
+  }
+  if (/^10(?:\.\d{1,3}){3}$/.test(hostname)) return true;
+  if (/^192\.168(?:\.\d{1,3}){2}$/.test(hostname)) return true;
+  const match = /^172\.(\d{1,3})\./.exec(hostname);
+  if (match) {
+    const second = Number(match[1]);
+    return second >= 16 && second <= 31;
+  }
+  return false;
+}
+
 export function isOurSite(request) {
   /* Browsers send Origin on any POST; Referer is the fallback for the rare
      client that strips it. */
@@ -22,9 +38,19 @@ export function isOurSite(request) {
     return false;
   }
 
-  return ALLOWED_HOSTS.some(
-    (host) => hostname === host || hostname.endsWith("." + host)
-  );
+  if (
+    ALLOWED_HOSTS.some(
+      (host) => hostname === host || hostname.endsWith("." + host)
+    )
+  ) {
+    return true;
+  }
+
+  try {
+    return hostname === new URL(request.url).hostname && isPrivateHost(hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function declaredBodyTooBig(request, maxBytes) {

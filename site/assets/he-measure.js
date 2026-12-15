@@ -60,7 +60,7 @@
     if (!ready || legacyLoading || window.EFAnalytics) return;
     legacyLoading = true;
     const script = document.createElement('script');
-    script.src = 'assets/analytics.js?v=he-managed';
+    script.src = 'assets/analytics.js?v=replay2';
     script.onload = () => {
       legacyLoading = false;
       if (window.EFAnalytics && legacyHandoffs.length) {

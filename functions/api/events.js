@@ -23,6 +23,8 @@ const EVENT_NAMES = [
   "section_seen",
   "scroll_depth",
   "active_dwell",
+  /* A move, or a rest. The gap until the next frame is how long they stayed. */
+  "replay_point",
   "cta_opened",
   "handoff_opened",
   "door_opened",

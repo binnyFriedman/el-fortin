@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Visit replay · El Fortín</title>
+    <link rel="stylesheet" href="player.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <h1>Visit replay</h1>
+      <p class="bar__source" data-source></p>
+      <button type="button" class="button" data-refresh>Refresh visits</button>
+    </header>
+
+    <main class="desk">
+      <nav class="visits" aria-label="Recorded visits">
+        <ol class="visits__list" data-visits></ol>
+        <p class="hint" data-status hidden></p>
+      </nav>
+
+      <section class="stage" data-stage aria-label="The page as the visitor scrolled it">
+        <div class="stage__fit" data-fit>
+          <iframe class="stage__page" data-page title="The page being replayed" tabindex="-1"></iframe>
+        </div>
+      </section>
+
+      <aside class="notes" data-notes hidden>
+        <dl class="facts" data-facts></dl>
+
+        <div class="transport">
+          <button type="button" class="button button--main" data-play>Play</button>
+          <label class="transport__speed">
+            <span class="visually-hidden">Speed</span>
+            <select data-speed>
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+          </label>
+          <output class="transport__clock" data-clock></output>
+          <input
+            class="transport__scrub"
+            type="range"
+            min="0"
+            value="0"
+            step="50"
+            aria-label="Position in the visit"
+            data-scrub
+          />
+        </div>
+
+        <h2>Where they stayed</h2>
+        <ol class="stops" data-stops></ol>
+
+        <h2>What happened</h2>
+        <ol class="story" data-story></ol>
+      </aside>
+    </main>
+
+    <script type="module" src="player.js"></script>
+  </body>
+</html>

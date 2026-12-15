@@ -421,8 +421,157 @@
   }
 
   function endOfVisit() {
+    recordFrame('end');
     trackScrollDepth();
     flush();
+  }
+
+  /* ---------- replay tape ---------- */
+
+  /* A frame is written when the page moves, and every few seconds while it
+     rests. The gap until the next frame is how long they stayed there. Frames
+     wait in memory and leave together, so a phone is not asked for a network
+     call on every scroll. Same consent as the other events. Nothing typed. */
+  var TAPE = {
+    moveGapMs: 250,
+    depthStep: 2,
+    restMs: 5000,
+    drainMs: 5000,
+    drainCount: 12,
+    /* pagehide and beforeunload both fire, milliseconds apart. Only the first
+       has any reading to report. */
+    closingMs: 250,
+    /* A closed lid or a frozen tab must not count as reading. */
+    longestGapMs: 30000,
+    /* After this much time on screen the tape has what it needs; a tab left
+       open overnight must not keep writing. Tests may shorten via __EF_PAGE__. */
+    maxVisibleMs: (function () {
+      var ms = Number(PAGE_META.tapeMaxMs);
+      return ms > 0 ? ms : 3 * 60 * 1000;
+    })()
+  };
+
+  var tape = {
+    watching: !document.hidden,
+    done: false,
+    visibleMs: 0,
+    lastTick: Date.now(),
+    sampledAt: 0,
+    frameAt: 0,
+    frameVisibleMs: 0,
+    drainedAt: Date.now(),
+    depth: -1,
+    section: null,
+    frames: [],
+    moveTimer: null,
+    restTimer: null
+  };
+
+  function sectionInView() {
+    var nodes = document.querySelectorAll('[data-section-id]');
+    var best = null;
+    var bestVisible = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var rect = nodes[i].getBoundingClientRect();
+      var visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+      if (visible > bestVisible) {
+        bestVisible = visible;
+        best = nodes[i].getAttribute('data-section-id');
+      }
+    }
+    return best;
+  }
+
+  /* Time the page was on screen. A hidden tab adds nothing. */
+  function advanceVisible(now) {
+    if (tape.watching) {
+      tape.visibleMs += Math.min(TAPE.longestGapMs, Math.max(0, now - tape.lastTick));
+    }
+    tape.lastTick = now;
+  }
+
+  function pauseTape() {
+    tape.watching = false;
+  }
+
+  function resumeTape() {
+    tape.lastTick = Date.now();
+    tape.watching = true;
+  }
+
+  function frameDue(reason, now, moved) {
+    if (moved) return true;
+    if (reason === 'rest') return now - tape.frameAt >= TAPE.restMs;
+    if (reason === 'end') return tape.visibleMs - tape.frameVisibleMs >= TAPE.closingMs;
+    return false;
+  }
+
+  function drainTape() {
+    var frames = tape.frames.splice(0, tape.frames.length);
+    tape.drainedAt = Date.now();
+    for (var i = 0; i < frames.length; i++) track('replay_point', frames[i]);
+  }
+
+  function finishTape() {
+    if (tape.done) return;
+    tape.done = true;
+    if (tape.restTimer) {
+      clearInterval(tape.restTimer);
+      tape.restTimer = null;
+    }
+    if (tape.moveTimer) {
+      clearTimeout(tape.moveTimer);
+      tape.moveTimer = null;
+    }
+  }
+
+  function recordFrame(reason) {
+    if (tape.done) return;
+    var now = Date.now();
+    tape.sampledAt = now;
+    advanceVisible(now);
+    if (reason === 'rest' && !tape.watching) return;
+
+    var capped = tape.visibleMs >= TAPE.maxVisibleMs;
+    if (capped) tape.visibleMs = TAPE.maxVisibleMs;
+
+    var depth = currentDepth();
+    var section = sectionInView();
+    var moved =
+      Math.abs(depth - tape.depth) >= TAPE.depthStep || section !== tape.section;
+    if (capped || frameDue(reason, now, moved)) {
+      tape.depth = depth;
+      tape.section = section;
+      tape.frameAt = now;
+      tape.frameVisibleMs = tape.visibleMs;
+      tape.frames.push({
+        depth: depth,
+        section_id: section,
+        seconds: Math.min(86400, Math.round(tape.visibleMs / 1000)),
+        /* Stamped now. The frame is sent later, with the rest of its batch. */
+        occurred_at: new Date(now).toISOString(),
+        idempotency_key: visitId + ':replay_point:' + now
+      });
+    }
+
+    /* The opening frame leaves with the page view, so a visit that ends in
+       two seconds still has a tape. The last frame under the time cap leaves
+       the same way. */
+    var closing = reason === 'start' || reason === 'end' || capped;
+    var waited = now - tape.drainedAt >= TAPE.drainMs;
+    if (closing || waited || tape.frames.length >= TAPE.drainCount) drainTape();
+    if (capped) finishTape();
+  }
+
+  /* At most one sample per moveGapMs, and always one after the finger stops,
+     so the tape ends where the scroll ended. */
+  function onTapeScroll() {
+    if (tape.done || tape.moveTimer) return;
+    var wait = Math.max(0, TAPE.moveGapMs - (Date.now() - tape.sampledAt));
+    tape.moveTimer = setTimeout(function () {
+      tape.moveTimer = null;
+      recordFrame('move');
+    }, wait);
   }
 
   /* ---------- Google Ads conversion ---------- */
@@ -491,13 +640,22 @@
     /* Hiding the tab is where a mobile visit usually ends, so bank the read
        there as well as on unload. */
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) return;
+      if (!document.hidden) {
+        resumeTape();
+        return;
+      }
       isActive = false;
       endOfVisit();
+      pauseTape();
     });
     setInterval(tickActive, 5000);
+    tape.restTimer = setInterval(function () {
+      recordFrame('rest');
+    }, TAPE.restMs);
+    window.addEventListener('scroll', onTapeScroll, { passive: true });
 
     track('page_view', { idempotency_key: visitId + ':page_view' });
+    recordFrame('start');
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', bindSections);
     } else {

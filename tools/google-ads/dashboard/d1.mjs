@@ -20,12 +20,13 @@ const PAID_PAGES = `page_id IN ('home_nl', 'home', 'expanded_nl')`;
 
 /**
  * @param {string} sql
+ * @param {{ local?: boolean }} [opts] local reads the database `wrangler pages dev` writes on this machine.
  * @returns {Promise<object[]>}
  */
-export async function d1Query(sql) {
+export async function d1Query(sql, { local = false } = {}) {
   const { stdout, stderr } = await execFileAsync(
     WRANGLER,
-    ['d1', 'execute', DB_NAME, '--remote', '--json', '--command', sql],
+    ['d1', 'execute', DB_NAME, local ? '--local' : '--remote', '--json', '--command', sql],
     {
       cwd: REPO_ROOT,
       maxBuffer: 16 * 1024 * 1024,

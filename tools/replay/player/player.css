@@ -1,0 +1,333 @@
+/* Visit replay — a local tool. One screen: the visits, the page, the notes. */
+
+:root {
+  --ink: #1f2a25;
+  --ink-soft: #5d6862;
+  --paper: #f6f4ef;
+  --card: #ffffff;
+  --rule: #dcd8ce;
+  --mark: #2f5d4a;
+  --mark-soft: #dfeae4;
+  --type: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--paper);
+  color: var(--ink);
+  font: 0.9375rem/1.45 var(--type);
+}
+
+h1,
+h2,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- top bar ---------- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+}
+
+.bar h1 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.bar__source {
+  flex: 1;
+  color: var(--ink-soft);
+}
+
+.button {
+  padding: 6px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--ink-soft);
+}
+
+.button--main {
+  min-width: 5.5em;
+  border-color: var(--mark);
+  background: var(--mark);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+
+/* ---------- three columns ---------- */
+
+.desk {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 360px;
+  min-height: 0;
+}
+
+.visits,
+.notes {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--card);
+}
+
+.visits {
+  border-right: 1px solid var(--rule);
+}
+
+.notes {
+  padding: 16px;
+  border-left: 1px solid var(--rule);
+}
+
+.hint {
+  padding: 16px;
+  color: var(--ink-soft);
+}
+
+/* ---------- visits ---------- */
+
+.visit {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.visit:hover {
+  background: var(--paper);
+}
+
+.visit[aria-current="true"] {
+  background: var(--mark-soft);
+}
+
+.visit__ad {
+  display: block;
+  font-weight: 600;
+}
+
+.visit__detail {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* ---------- the page ---------- */
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  overflow: hidden;
+}
+
+/* Sized by the player to the scaled device, so the layout box matches what
+   is drawn. The page inside keeps the device's real width. */
+.stage__fit {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.stage__page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: top left;
+  /* The tape moves the page. A hand on it would fight the replay. */
+  pointer-events: none;
+}
+
+/* ---------- notes ---------- */
+
+.notes h2 {
+  margin: 20px 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+}
+
+.transport {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 16px;
+}
+
+.transport select {
+  padding: 6px 4px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.transport__clock {
+  justify-self: end;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.transport__scrub {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--mark);
+}
+
+/* One row per section of the page, in page order. The bar is time on screen. */
+.stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.stop[aria-current="true"] {
+  background: var(--mark-soft);
+}
+
+.stop__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stop__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.stop__bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+.stop__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--mark);
+}
+
+.stop--passed {
+  color: var(--ink-soft);
+}
+
+/* Hebrew headings in an English list: the words read right to left, the
+   column still starts at the left edge. */
+.stop__name,
+.story__step span:last-child {
+  text-align: left;
+}
+
+.story__step {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.story__step:hover {
+  background: var(--paper);
+}
+
+.story__at {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  body {
+    height: auto;
+  }
+
+  .desk {
+    grid-template-columns: 1fr;
+  }
+
+  .stage {
+    height: 70vh;
+  }
+}
