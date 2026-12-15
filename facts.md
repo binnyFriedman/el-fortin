@@ -310,8 +310,9 @@ Past figures only, always with source and date. Whole-stock indices, not this bu
 
 | Where | Figure | Source |
 | --- | --- | --- |
-| Riba-roja de Túria, all housing | €1,321/m² (2022) → €1,901/m² (2026): **+44% in four years**; yearly +7.3 / +9.8 / +13.9 / +7.1% | [Engel & Völkers price index](https://www.engelvoelkers.com/es/es/precios-inmobiliarios/comunidad-valenciana/ribarroja-del-turia), Jul 2026 |
-| Riba-roja de Túria, apartments | +10.9% past 12 months; +48% over 3 years | [RealAdvisor](https://realadvisor.es/es/precios-viviendas/46394-riba-roja-de-turia), Jul 2026 |
+| Riba-roja de Túria, apartments (*pisos*) | €1,268/m² (2022) → €2,098/m² (2026): **+65.5% (+65%) in four years**; yearly +7.53 / +14.28 / +20.91 / +11.32% | [Engel & Völkers price index](https://www.engelvoelkers.com/es/es/precios-inmobiliarios/comunidad-valenciana/ribarroja-del-turia), Nov 2026 |
+| Riba-roja de Túria, houses (*casas*) | €1,309/m² (2022) → €1,895/m² (2026): **+44.8% (+44%) in four years**; yearly +7.32 / +9.75 / +13.72 / +8.11% (Jul 2026 snapshot was €1,321 → €1,901) | [Engel & Völkers price index](https://www.engelvoelkers.com/es/es/precios-inmobiliarios/comunidad-valenciana/ribarroja-del-turia), Nov 2026 |
+| Riba-roja de Túria, apartments (*pisos*) | +11.6% past 12 months; +49.9% over 3 years; +59.4% over 4 years; +74.3% over 5 years | [RealAdvisor](https://realadvisor.es/es/precios-viviendas/municipio-riba-roja-de-turia), Nov 2026 |
 | Riba-roja de Túria, asking prices | +3.7% past 12 months (most conservative series) | [Fotocasa](https://www.fotocasa.es/es/indice-precio-vivienda/ribaroja-de-turia/todas-las-zonas), Aug 2026 |
 | Valencia province | **+21.2% year on year**, €1,857/m² | [Tinsa IMIE](https://www.tinsa.es/precio-vivienda/comunitat-valenciana/valencia/), Q2 2026 |
 | Valencia province | +11.9% in 2025, highest since 2009 | Colegio API via [EFE](https://efe.com/economia/2026-02-12/la-compraventa-de-viviendas-logra-maximos-en-2025-y-los-precios-suben-un-12-en-valencia/), Feb 2026 |

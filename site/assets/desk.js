@@ -110,13 +110,13 @@
       },
     },
     he: {
-      submit: "שליחה לאוריאל",
-      sendingButton: "שולח…",
-      sendingStatus: "ההודעה שלכם בדרך לאוריאל…",
-      captureFailed: "ההודעה לא נשמרה. ",
-      captureFailedWhatsapp: "כתבו לאוריאל בוואטסאפ",
+      submit: "שמרו לי מקום בוובינר",
+      sendingButton: "שומר…",
+      sendingStatus: "שומרים לכם מקום בוובינר…",
+      captureFailed: "ההרשמה לא נשמרה. ",
+      captureFailedWhatsapp: "כתבו ליזם בוואטסאפ",
       captureFailedRetry: ", או נסו שוב.",
-      receivedFallback: "ההודעה התקבלה. אוריאל יחזור אליכם.",
+      receivedFallback: "המקום שלכם שמור. נשלח אליכם קישור לוובינר ותזכורת בוואטסאפ.",
       externalLink: "קישור חיצוני",
       externalSite: "אתר חיצוני",
       openFullPage: "פתיחת הדף המלא",
@@ -252,7 +252,8 @@
 
     var status = form.querySelector("[data-status]");
     var submit = form.querySelector("[data-submit]");
-    var idleLabel = submit ? submit.textContent : COPY.submit;
+    /* Keep the mark SVG when flipping between idle and sending labels. */
+    var idleHtml = submit ? submit.innerHTML : COPY.submit;
     var received = document.getElementById("form-received");
     var receivedFocus = null;
 
@@ -309,7 +310,15 @@
     function idle() {
       if (!submit) return;
       submit.disabled = false;
-      submit.textContent = idleLabel;
+      submit.innerHTML = idleHtml;
+    }
+
+    function setSubmitLabel(label) {
+      if (!submit) return;
+      var mark = submit.querySelector(".plate__mark");
+      if (mark) mark.remove();
+      submit.textContent = label;
+      if (mark) submit.appendChild(mark);
     }
 
     function openReceived() {
@@ -380,7 +389,7 @@
 
       if (!submit) return;
       submit.disabled = true;
-      submit.textContent = COPY.sendingButton;
+      setSubmitLabel(COPY.sendingButton);
       showStatus(COPY.sendingStatus);
 
       var metaSignals = metaLeadSignals();

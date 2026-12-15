@@ -354,6 +354,15 @@
         ],
         "createdAt": "2026-11-11T09:51:20.484Z",
         "reason": "inherits shared desk.css component padding; plan forbids editing desk.css"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "site/index-he.html"
+        ],
+        "createdAt": "2026-12-15T16:58:01.840Z",
+        "reason": "Existing desk plate CTAs use uppercase short labels by design; not body prose"
       }
     ]
   }
