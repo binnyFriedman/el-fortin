@@ -116,7 +116,7 @@
       captureFailed: "ההרשמה לא נשמרה. ",
       captureFailedWhatsapp: "כתבו ליזם בוואטסאפ",
       captureFailedRetry: ", או נסו שוב",
-      receivedFallback: "המקום שלכם שמור. הקישור למפגש יישלח אליכם באימייל",
+      receivedFallback: "המקום שלכם שמור. קישור Google Meet יישלח אליכם באימייל",
       externalLink: "קישור חיצוני",
       externalSite: "אתר חיצוני",
       openFullPage: "פתיחת הדף המלא",
