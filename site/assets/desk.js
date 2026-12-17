@@ -110,18 +110,18 @@
       },
     },
     he: {
-      submit: "שמרו לי מקום בוובינר",
+      submit: "שמרו לי מקום",
       sendingButton: "שומר…",
-      sendingStatus: "שומרים לכם מקום בוובינר…",
+      sendingStatus: "שומרים לכם מקום…",
       captureFailed: "ההרשמה לא נשמרה. ",
       captureFailedWhatsapp: "כתבו ליזם בוואטסאפ",
-      captureFailedRetry: ", או נסו שוב.",
-      receivedFallback: "המקום שלכם שמור. נשלח אליכם קישור לוובינר ותזכורת בוואטסאפ.",
+      captureFailedRetry: ", או נסו שוב",
+      receivedFallback: "המקום שלכם שמור. הקישור למפגש יישלח אליכם באימייל",
       externalLink: "קישור חיצוני",
       externalSite: "אתר חיצוני",
       openFullPage: "פתיחת הדף המלא",
-      openedBeside: "נפתח בחלון אחר. הדף הזה נשאר כאן.",
-      windowBlocked: "הדפדפן חסם את החלון. השתמשו בכפתור שלמטה; הדף הזה יישאר במקומו.",
+      openedBeside: "נפתח בחלון אחר. הדף הזה נשאר כאן",
+      windowBlocked: "הדפדפן חסם את החלון. השתמשו בכפתור שלמטה; הדף הזה יישאר במקומו",
     },
   };
 
@@ -151,7 +151,7 @@
   function composeMessage(data) {
     var lines = ["Hello Uriel,", "", "Name: " + data.name];
     if (data.email) lines.push("Email: " + data.email);
-    lines.push("Phone: " + data.phone);
+    if (data.phone) lines.push("Phone: " + data.phone);
     if (data.country) lines.push("Country of residence: " + data.country);
     if (data.type) lines.push("Interested in: " + data.type);
     if (data.questions) lines.push("", "Questions:", data.questions);
@@ -370,9 +370,9 @@
       };
 
       var nameOk = data.name.length > 0;
-      /* A page that does not mark the email as required accepts it empty. */
+      /* A page that does not mark a contact field as required accepts it empty. */
       var emailOk = data.email ? validEmail(data.email) : !field("email").required;
-      var phoneOk = validPhone(data.phone);
+      var phoneOk = data.phone ? validPhone(data.phone) : !field("phone").required;
       setError("name", !nameOk);
       setError("email", !emailOk);
       setError("phone", !phoneOk);

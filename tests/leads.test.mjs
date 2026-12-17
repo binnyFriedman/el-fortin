@@ -97,6 +97,23 @@ test("an email is optional, but a wrong one is still refused", async (t) => {
   }
 });
 
+test("the meeting sign-up stores a lead with an email and no phone, and Uriel gets a mailto without a WhatsApp link", async (t) => {
+  const { phone: _, ...signUp } = { ...callback, email: "Dana@Example.com" };
+  const { response, rows, webhookCalls } = await submit(t, signUp, { env: { MAKE_WEBHOOK_URL: "https://hook.example/lead" } });
+  assert.equal(response.status, 201);
+  assert.deepEqual({ email: rows[0].email, phone: rows[0].phone }, { email: "dana@example.com", phone: "" });
+  const { form } = webhookCalls[0];
+  assert.match(form.get("reply_email_url"), /^mailto:dana@example\.com\?/);
+  assert.equal(form.get("reply_whatsapp_url"), "");
+  assert.doesNotMatch(form.get("summary"), /not enough digits/);
+});
+
+test("a lead with no way to reach the visitor is refused", async (t) => {
+  const { response, rows } = await submit(t, { name: callback.name, source: "short", page });
+  assert.equal(response.status, 422);
+  assert.deepEqual(rows, []);
+});
+
 test("a stored lead from a consenting visitor reaches Meta once, hashed, with the browser's event id", async (t) => {
   const { response, metaCalls } = await submit(t, consented, { env: { META_CAPI_TOKEN: "secret token" } });
   assert.equal(response.status, 201);

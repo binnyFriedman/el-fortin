@@ -54,11 +54,19 @@ h3,
   letter-spacing: 0.02em;
 }
 
-/* Masthead webinar CTA: text + play mark with clear breathing room. */
+/* Masthead meeting CTA: text + calendar mark with clear breathing room. */
 .masthead__talk {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
+}
+
+/* Inline links keep their line but take a thumb-sized hit area. */
+.place-link,
+.form__consent a,
+.colophon a {
+  padding-block: 11px;
 }
 .masthead:not(.is-solid) .masthead__talk {
   text-shadow: 0 1px 12px rgba(18, 11, 6, 0.65);
@@ -102,8 +110,7 @@ h3,
 
 /* The caption rule `.place-gain span` also hits the LTR wrapper inside <b>. */
 .place-gain b span,
-.figures__row b span,
-.safe__plate b span {
+.figures__row b span {
   font-size: inherit;
   font-weight: inherit;
   font-stretch: inherit;
@@ -129,15 +136,9 @@ h3,
 
 .figures,
 .suite,
-.ratecard,
-.guestbook,
-.chapter {
+.place,
+.guestbook {
   padding-block: clamp(48px, 7vh, 88px);
-}
-
-.ratecard__cta {
-  margin: clamp(36px, 5vh, 56px) 0 0;
-  max-width: none;
 }
 
 /* ---------- the picture window: aerial product hero on the left, copy on the right (desktop) or stacked (mobile) ---------- */
@@ -214,123 +215,347 @@ h3,
   background: var(--brass-light);
 }
 
-/* ---------- the safe (4% contractual floor — standalone section before signup) ---------- */
+/* ---------- the apartments: what every owner shares, then the two models with their price ---------- */
 
-.safe {
-  display: grid;
-  gap: clamp(28px, 4vw, 56px);
-  align-items: center;
-  padding: clamp(52px, 8vh, 96px) var(--gutter);
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(176, 141, 87, 0.12), transparent 60%),
-    var(--green);
-  color: var(--ledger);
-}
-.safe__plate {
-  display: grid;
-  gap: 10px;
+.shot {
+  position: relative;
+  display: block;
+  width: 100%;
   margin: 0;
-  padding: 28px 28px 30px;
-  background:
-    linear-gradient(160deg, #d9bc84 0%, var(--brass) 45%, #a3844f 100%);
-  color: var(--walnut-deep);
+  padding: 0;
+  border: 0;
+  background: var(--walnut-deep);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out);
+}
+.shot:hover img,
+.shot:focus-visible img {
+  transform: scale(1.025);
+}
+.suite__shared {
+  display: grid;
+  gap: 8px;
+}
+.suite__shared .shot:first-child {
+  aspect-ratio: 2 / 1;
+}
+.suite__shared .shot:nth-child(2) {
+  aspect-ratio: 16 / 9;
+}
+.suite__note {
+  margin: 6px 0 0;
   font-family: var(--plates);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.65),
-    inset 0 -2px 0 rgba(60, 40, 12, 0.45),
-    0 24px 40px -28px rgba(0, 0, 0, 0.9);
+  font-size: 0.875rem;
+  color: var(--paper-on-walnut);
 }
-.safe__plate b {
-  font-size: clamp(3rem, 6vw, 4.5rem);
-  font-weight: 500;
-  font-stretch: 84%;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
+.suite__models {
+  display: grid;
+  gap: 36px;
+  scroll-margin-top: 88px;
 }
-.safe__plate span {
-  font-size: 0.9375rem;
+.model .shot {
+  aspect-ratio: 16 / 10;
+}
+.model__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-top: 14px;
+}
+.model h3 {
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.4;
+}
+.model__price {
+  margin: 0;
+  font-family: var(--plates);
+  font-size: clamp(1.625rem, 2.4vw, 2.125rem);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.45;
-  max-width: 24ch;
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--brass-light);
 }
-.safe__text h2 {
-  margin-bottom: 16px;
+.suite__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 36px;
 }
-.safe__text p {
-  color: #e7e0cf;
+.suite__actions .suite__all {
+  margin-top: 0;
+  min-height: 44px;
 }
 @media (min-width: 900px) {
-  .safe {
-    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+  .suite__shared {
+    grid-template-columns: 2fr 1fr;
+  }
+  /* The courtyard takes the height the pool sets. */
+  .suite__shared .shot:nth-child(2) {
+    aspect-ratio: auto;
+  }
+  .suite__shared .shot:nth-child(2) img {
+    position: absolute;
+    inset: 0;
+  }
+  .suite__note {
+    grid-column: 1 / -1;
+  }
+  .suite__models {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(24px, 3vw, 40px);
   }
 }
 
-/* ---------- guestbook runway (layout skill)
-   Primary path: date → hard questions (tight) → bridge → form (payoff).
-   One column, one measure. Squint order must stay: WHEN, WHY SHOW UP, ACT. ---------- */
+/* ---------- the place: one line, one number, one drawing ---------- */
 
-.guestbook--webinar {
+.place {
+  --sky-rise: clamp(160px, 24vh, 280px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  padding-block: clamp(56px, 9vh, 110px);
+  gap: clamp(28px, 4vw, 48px);
+  padding-inline: var(--gutter);
+  padding-bottom: 0;
+  background: var(--ledger);
+  color: var(--ink);
 }
-.guestbook__runway {
-  width: min(100%, 34rem);
-  display: grid;
-  /* Generous between major groups; questions stay tight inside their list. */
-  gap: clamp(28px, 4vh, 40px);
+.place :focus-visible {
+  outline-color: var(--ink);
 }
-.guestbook--webinar #guestbook-title {
+.place__text h2 {
+  margin-bottom: 20px;
+}
+.place .place-gain {
   margin: 0;
-  max-width: none;
-  font-size: clamp(2.15rem, 6.2vw, 3.25rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-  color: var(--brass-light);
-  font-variant-numeric: tabular-nums;
-  text-wrap: balance;
 }
-.guestbook__teasers {
+.place__map {
+  margin: 0 calc(-1 * var(--gutter));
+  /* Empty paper under the drawing. The photograph rises into it. */
+  padding-bottom: var(--sky-rise);
+}
+.place__sheet {
+  position: relative;
+}
+/* The drawing's paper is white in the file, so multiply lands it on the ledger. */
+.place__sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.place__pins {
+  list-style: none;
   margin: 0;
   padding: 0;
+}
+.place__pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 3px 8px 4px;
+  background: var(--ledger);
+  color: var(--ink);
+  font-family: var(--plates);
+  font-size: clamp(0.75rem, 1.1vw, 1rem);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.place__pin--home {
+  left: 21.6%;
+  top: 15.5%;
+  padding: 5px 12px 6px;
+  background: var(--walnut-deep);
+  color: var(--brass-light);
+  font-size: clamp(0.9375rem, 1.5vw, 1.375rem);
+  box-shadow: none;
+}
+.place__pin--airport {
+  left: 40%;
+  top: 70%;
+}
+.place__pin--city {
+  left: 72%;
+  top: 39%;
+}
+/* A phone gets its own upright drawing (east at the top), so the pins move with it.
+   The town sits at the bottom of that drawing, so the photograph rises less far. */
+@media (max-width: 699px) {
+  .place {
+    --sky-rise: clamp(108px, 16vh, 160px);
+  }
+  .place__pin--home {
+    left: 23%;
+    top: 70.5%;
+  }
+  .place__pin--airport {
+    left: 70%;
+    top: 67%;
+  }
+  .place__pin--city {
+    left: 66%;
+    top: 24%;
+  }
+}
+@media (min-width: 900px) {
+  .place {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: end;
+  }
+  .place__map {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- the meeting: when, who, what gets answered, then the form.
+   The same photograph rises into the paper above and fades in there, then
+   sinks into the walnut before the type starts. ---------- */
+
+.guestbook--meeting {
+  --sky-rise: clamp(160px, 24vh, 280px);
+  --sky-lift: 220px;
+  --scene-h: clamp(250px, 38vw, 500px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: calc((var(--sky-rise) + var(--sky-lift)) * -1);
+  padding-block: calc(var(--sky-rise) + var(--sky-lift) + var(--scene-h) * 0.62) clamp(56px, 9vh, 110px);
+  background: linear-gradient(
+    to bottom,
+    transparent var(--sky-rise),
+    var(--walnut-deep) var(--sky-rise)
+  );
+}
+@media (max-width: 699px) {
+  .guestbook--meeting {
+    --sky-rise: clamp(108px, 16vh, 160px);
+    --sky-lift: 120px;
+  }
+}
+.guestbook__scene,
+.guestbook--meeting::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--scene-h) + var(--sky-rise) + var(--sky-lift));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--sky-rise));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--sky-rise));
+}
+.guestbook__scene {
+  z-index: -2;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+.guestbook--meeting::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    rgba(28, 19, 14, 0.18) 0%,
+    rgba(28, 19, 14, 0.42) 38%,
+    rgba(28, 19, 14, 0.86) 72%,
+    var(--walnut-deep) 100%
+  );
+}
+.guestbook--meeting h2 {
+  text-shadow: 0 2px 24px rgba(18, 11, 6, 0.7);
+}
+.guestbook__when {
+  margin-top: 14px;
+  font-family: var(--plates);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--brass-light);
+  font-variant-numeric: tabular-nums;
+}
+.guestbook__terms {
+  margin-top: 8px;
+  font-family: var(--plates);
+  font-size: 1rem;
+  color: #e7e0cf;
+}
+/* The photograph is the proof that a person stands behind the page, so it gets room:
+   the full column on a phone, its own column beside the words on a wide screen. */
+.guestbook__portrait {
+  width: 100%;
+  max-width: 26rem;
+  margin-top: clamp(24px, 3.5vh, 36px);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 50% 12%;
+  box-shadow: 0 0 0 1px var(--brass);
+}
+.guestbook__host {
+  max-width: 30ch;
+  margin-top: 16px;
+  font-family: var(--plates);
+  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.guestbook__teasers {
+  margin: clamp(24px, 3.5vh, 36px) 0 0;
+  padding: 0;
   list-style: none;
-  display: grid;
-  gap: 12px;
+  max-width: 34rem;
 }
 .guestbook__teasers li {
-  margin: 0;
-  max-width: none;
+  padding-block: 11px;
+  border-top: 1px solid rgba(176, 141, 87, 0.4);
   font-family: var(--plates);
-  font-size: clamp(1.0625rem, 2.1vw, 1.25rem);
-  font-weight: 500;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
   line-height: 1.4;
   color: #e7e0cf;
 }
-.guestbook__bridge {
-  margin: 0;
-  max-width: none;
-  padding-top: 4px;
-  font-family: var(--plates);
-  font-size: clamp(1rem, 1.9vw, 1.125rem);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.35;
-  color: var(--brass-light);
-}
-.guestbook--webinar .form {
-  display: grid;
+.guestbook--meeting .form {
   gap: 22px;
-  margin: 0;
-  padding: clamp(24px, 3.5vw, 32px);
-  background: rgba(239, 230, 210, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(176, 141, 87, 0.4);
+  padding: clamp(20px, 3vw, 32px);
+  background: rgba(28, 19, 14, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(176, 141, 87, 0.5);
 }
-.guestbook--webinar .form__actions .plate {
+.guestbook--meeting .form__actions .plate {
   width: 100%;
+}
+@media (min-width: 900px) {
+  .guestbook--meeting {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+  }
+}
+@media (min-width: 1200px) {
+  .guestbook--meeting {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    align-items: end;
+  }
+  .guestbook__pitch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(17rem, 24vw, 22rem);
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: clamp(32px, 4vw, 64px);
+  }
+  .guestbook__pitch > * {
+    grid-column: 1;
+  }
+  .guestbook__portrait {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: end;
+    max-width: none;
+    margin-top: 0;
+    aspect-ratio: 4 / 5;
+    object-position: 50% 50%;
+  }
+  .guestbook__host {
+    margin-top: clamp(28px, 4vh, 40px);
+  }
 }
 
 .colophon__contact {
@@ -366,7 +591,7 @@ h3,
     display: block;
     position: relative;
     width: 100%;
-    height: clamp(250px, min(54svh, 100svh - 330px), 112vw);
+    height: clamp(250px, min(50svh, 100svh - 400px), 112vw);
     max-height: 560px;
   }
   .window__picture::after {
@@ -442,4 +667,52 @@ body #ef-consent .ef-consent-actions button[data-consent="accepted"] {
 body #ef-consent .ef-consent-actions button[data-consent="accepted"]:hover {
   background: var(--brass-light);
   border-color: var(--brass-light);
+}
+
+/* ---------- measurement notice: one slim walnut bar on the bottom edge, clear of the hero plate ---------- */
+
+body #he-basic-notice,
+body #he-notice {
+  inset-inline: 0;
+  bottom: 0;
+  width: auto;
+  padding: 8px var(--gutter) max(8px, env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 1px solid rgba(176, 141, 87, 0.45);
+  background: var(--walnut-deep);
+  color: #e7e0cf;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+body #he-notice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+body #he-notice p,
+body #he-basic-notice p {
+  margin: 0;
+}
+body #he-notice .he-actions {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 16px;
+}
+body #he-notice .he-actions a,
+body #he-basic-notice a {
+  padding: 12px 0;
+  text-decoration-color: var(--brass);
+}
+body #he-notice-ok {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--brass);
+  color: var(--walnut-deep);
+  font-weight: 600;
+}
+body #he-basic-notice summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--brass-light);
 }

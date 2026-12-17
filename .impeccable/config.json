@@ -363,6 +363,25 @@
         ],
         "createdAt": "2026-12-15T16:58:01.840Z",
         "reason": "Existing desk plate CTAs use uppercase short labels by design; not body prose"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "tools/replay/player/index.html"
+        ],
+        "createdAt": "2026-12-16T20:32:08.216Z",
+        "reason": "Existing replay tool paper; this edit only adds filters and does not set a background."
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "site/assets/desk-he.css",
+          "site/index-he.html"
+        ],
+        "createdAt": "2026-12-17T09:22:19.691Z",
+        "reason": "User asked for the Valencia dusk to spill from the metro drawing instead of a full-bleed cut"
       }
     ]
   }

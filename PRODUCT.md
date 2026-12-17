@@ -44,6 +44,7 @@ Confirmed:
 - Public prices: **€256,000 one bedroom · €320,000 two bedrooms** (memorable rounds of Uriel’s all-in totals €264,529 / €320,850). Do not add furniture or appliances again as a separate charge.
 - Public projection: **8% projected yearly return over several years**. Floor: 4% net, with the apartment-specific euro amount completed in each executed contract. Net means nothing further is deducted from the owner's published net return.
 - Management fees of that month’s gross: 8% long-term · 10% mid-term/corporate · 15% tourism. Initial operating mix 5/5 short-stay / corporate, then market-adjusted.
+- Revenue pooling is decided: rental income from all ten apartments is pooled and shared across the owners (Binny, 2026-12-17). Public copy may say so.
 - Personal use: 14 nights / year are permitted, but full terms remain TBD. **Do not advertise this benefit until the terms are final.**
 - Open-book financials planned via a personal owner portal — **out of this repo until it exists**. Do not design or imply it has shipped.
 - Site is static HTML/CSS/JS under `site/` (`index.html`, `index-nl.html`, `expanded.html`, `privacy-policy-en.html`).
@@ -52,7 +53,7 @@ Undecided / must not be invented:
 
 - Tax: ITP vs IVA+AJD in the ~12% line; IRNR; Dutch Box 3 / DE / BE double-tax. Keep off the page unless counsel stands behind it (`open-questions.md`).
 - ICU / VUT / tourist-use paperwork is claimed verbally; no file in `developer/`.
-- Legal form of revenue pooling; owner opt-out; payout cadence; fuller opex vs “net after management fee”; parking rental from the developer.
+- Owner opt-out from the pool; payout cadence; fuller opex vs “net after management fee”; parking rental from the developer.
 - No *aval bancario* — do not imply buyer funds are bank-guaranteed during construction.
 
 ## Brand Commitments

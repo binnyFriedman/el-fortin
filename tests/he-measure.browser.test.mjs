@@ -336,7 +336,7 @@ test('callback form: Lead fires once stored, with matching event id', async t =>
   const { run, until } = await fixture(t);
   await run('resolveGeo(true)');
   await until(`metaEvents('PageView').length === 1`);
-  await run(`sendCallback({ name:'דנה', phone:'054-1234567' })`);
+  await run(`sendCallback({ name:'דנה', email:'dana@example.com' })`);
   await until(`document.getElementById('form-received').open`);
   const [stored] = await run('leads()');
   assert.match(stored.meta_event_id, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
@@ -347,7 +347,7 @@ test('outside IL the callback form still reports Lead to Meta', async t => {
   const { run, until } = await fixture(t);
   await run('resolveGeo(false)');
   await until(`metaEvents('PageView').length === 1`);
-  await run(`sendCallback({ name:'Dana', phone:'+49 30 1234567' })`);
+  await run(`sendCallback({ name:'Dana', email:'dana@example.com', phone:'+49 30 1234567' })`);
   await until(`document.getElementById('form-received').open`);
   const [lead] = await run('leads()');
   assert.match(lead.meta_event_id, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);

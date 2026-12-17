@@ -103,9 +103,11 @@ function buildLead(payload) {
   const unitType = line(payload.type, 20);
 
   if (!name) return null;
-  /* The callback form asks for a phone and leaves the email optional. */
+  /* Each page decides which route it requires; here one is enough, and
+     whatever was given has to be usable. */
+  if (!email && !phone) return null;
   if (email && !isEmail(email)) return null;
-  if (!isPhone(phone)) return null;
+  if (phone && !isPhone(phone)) return null;
   if (!SOURCES.includes(source)) return null;
   if (!UNIT_TYPES.includes(unitType)) return null;
 
@@ -251,7 +253,7 @@ function summarise(lead, links) {
     "Reply",
     ...rows([
       ["Email:", links.email],
-      ["WhatsApp:", links.whatsapp || `not enough digits (${lead.phone})`],
+      ["WhatsApp:", links.whatsapp || (lead.phone && `not enough digits (${lead.phone})`)],
     ]),
     "",
     "Contact",
