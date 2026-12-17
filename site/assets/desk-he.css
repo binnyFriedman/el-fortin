@@ -501,9 +501,18 @@ h3,
   font-weight: 500;
   line-height: 1.45;
 }
-.suite__floor {
-  max-width: 36ch;
-  margin-top: 12px;
+.model__includes {
+  flex: 1 0 100%;
+  margin: 0;
+  font-family: var(--plates);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--paper-on-walnut);
+}
+.guestbook__floor {
+  max-width: 34ch;
+  margin-top: 10px;
   font-family: var(--plates);
   font-size: clamp(0.9375rem, 1.35vw, 1.0625rem);
   font-weight: 500;
