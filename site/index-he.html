@@ -36,11 +36,11 @@
     <link rel="preload" as="image" href="assets/hero-mobile-elfortin-daylight.jpg?v=he-webinar6" media="(max-width: 820px)" />
     <link rel="preload" as="image" href="assets/hero-desk-elfortin-daylight.jpg?v=he-webinar6" media="(min-width: 821px)" />
     <link rel="stylesheet" href="assets/desk.css?v=plate-gap" />
-    <link rel="stylesheet" href="assets/desk-he.css?v=he-meeting8" />
+    <link rel="stylesheet" href="assets/desk-he.css?v=he-meeting9" />
     <link rel="stylesheet" href="assets/he-measure.css?v=il5" />
   </head>
   <body>
-    <a class="skip" href="#figures">דילוג למספרים</a>
+    <a class="skip" href="#guestbook">דילוג להרשמה</a>
 
     <header class="masthead" data-masthead>
       <a class="masthead__name" href="#top" aria-label="El Fortín">
@@ -48,7 +48,14 @@
         <span>ריבה־רוחה · ולנסיה</span>
       </a>
       <div class="masthead__actions">
-        <a class="masthead__talk" href="#guestbook" data-cta="masthead_talk">
+        <a
+          class="masthead__talk"
+          href="#guestbook"
+          data-cta="masthead_talk"
+          data-meeting-cta
+          data-meeting-live="הרשמה למפגש"
+          data-meeting-past="דברו עם היזם"
+        >
           הרשמה למפגש
           <svg class="masthead__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <rect x="3" y="5" width="18" height="15" />
@@ -79,7 +86,14 @@
             <p class="window__lede">
               בניין בוטיק של 10 דירות מרוהטות ומנוהלות עבורכם. החל מ־<bdi dir="ltr">€256,000</bdi>, כולל מסים וריהוט
             </p>
-            <a class="plate plate--lg plate--window" href="#guestbook" data-cta="view_investment">
+            <a
+              class="plate plate--lg plate--window"
+              href="#guestbook"
+              data-cta="view_investment"
+              data-meeting-cta
+              data-meeting-live="הרשמה למפגש עם היזם"
+              data-meeting-past="דברו עם היזם"
+            >
               הרשמה למפגש עם היזם
               <svg class="plate__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <rect x="3" y="5" width="18" height="15" />
@@ -103,7 +117,7 @@
           </li>
           <li>
             <b>4%</b>
-            <span>רצפה שנתית נטו בחוזה ל־15 שנה. מתחתיה, החברה היזמית משלימה את ההפרש</span>
+            <span>רצפה שנתית נטו בחוזה ל־15 שנה</span>
           </li>
         </ul>
       </section>
@@ -171,7 +185,14 @@
         </div>
 
         <div class="suite__actions">
-          <a class="plate plate--lg" href="#guestbook" data-cta="prices_to_webinar">
+          <a
+            class="plate plate--lg"
+            href="#guestbook"
+            data-cta="prices_to_webinar"
+            data-meeting-cta
+            data-meeting-live="הרשמה למפגש עם היזם"
+            data-meeting-past="דברו עם היזם"
+          >
             הרשמה למפגש עם היזם
             <svg class="plate__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <rect x="3" y="5" width="18" height="15" />
@@ -226,7 +247,13 @@
         </figure>
       </section>
 
-      <section class="guestbook guestbook--meeting" id="guestbook" data-section-id="guestbook" aria-labelledby="guestbook-title">
+      <section
+        class="guestbook guestbook--meeting"
+        id="guestbook"
+        data-section-id="guestbook"
+        data-meeting-ends="2026-12-28T21:00:00+02:00"
+        aria-labelledby="guestbook-title"
+      >
         <img
           class="guestbook__scene"
           src="assets/valencia-dusk.webp"
@@ -236,11 +263,14 @@
           loading="lazy"
         />
         <div class="guestbook__pitch">
-          <h2 id="guestbook-title">מפגש אונליין עם היזם</h2>
-          <p class="guestbook__when">
-            <time datetime="2026-12-28T19:30:00+02:00">יום שני, 28 בדצמבר · 19:30</time>
-          </p>
-          <p class="guestbook__terms">ללא עלות · מפגש Google Meet · בלי התחייבות</p>
+          <h2 id="guestbook-title" data-meeting-live-title data-meeting-past-title="דברו עם היזם">מפגש אונליין עם היזם</h2>
+          <div data-meeting-live>
+            <p class="guestbook__when">
+              <time datetime="2026-12-28T19:30:00+02:00">יום שני, 28 בדצמבר 2026 · 19:30 שעון ישראל</time>
+            </p>
+            <p class="guestbook__terms">ללא עלות · מפגש Google Meet · בלי התחייבות</p>
+          </div>
+          <p class="guestbook__terms" data-meeting-past hidden>המפגש הסתיים. אוריאל זמין לשיחה אישית</p>
 
           <img
             class="guestbook__portrait"
@@ -251,15 +281,16 @@
             loading="lazy"
           />
           <p class="guestbook__host">אוריאל נבל מציג את הפרויקט, עונה על כל שאלה ומראה כל מסמך שתבקשו</p>
+          <p class="guestbook__floor">אם התשואה יורדת מ־4% נטו, אוריאל משלים את ההפרש</p>
 
-          <ul class="guestbook__teasers" aria-label="שאלות שעולות במפגש">
+          <ul class="guestbook__teasers" data-meeting-live aria-label="שאלות שעולות במפגש">
             <li>איך יוצאים אם צריך את הכסף לפני סוף החוזה?</li>
             <li>מה המיסוי בישראל על שכירות מספרד?</li>
             <li>מה קורה אם הבנייה מתעכבת?</li>
           </ul>
         </div>
 
-        <form class="form" data-form novalidate>
+        <form class="form" data-form data-meeting-live novalidate>
           <div class="visually-hidden" aria-hidden="true">
             <label for="f-company">חברה</label>
             <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off" />
@@ -296,6 +327,31 @@
           </p>
           <p class="form__status" data-status role="status" aria-live="polite" hidden></p>
         </form>
+
+        <div class="guestbook__handoff" data-meeting-past hidden>
+          <a
+            class="plate plate--lg"
+            href="https://wa.me/34626459818?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%93%D7%A3%20%D7%A9%D7%9C%20%D7%90%D7%9C%20%D7%A4%D7%95%D7%A8%D7%98%D7%99%D7%9F%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%95%D7%93."
+            target="_blank"
+            rel="noopener noreferrer"
+            data-ext-ignore
+            data-cta="meeting_past_whatsapp"
+          >
+            וואטסאפ עם אוריאל
+            <svg class="plate__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="3" y="5" width="18" height="15" />
+              <path d="M3 10h18M8 3v4M16 3v4" />
+            </svg>
+          </a>
+          <a
+            class="guestbook__handoff-link"
+            href="https://calendar.app.google/R9LJvZFYTPwuXNw7A"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-ext-ignore
+            data-cta="meeting_past_calendar"
+          >קביעת שיחה ביומן</a>
+        </div>
       </section>
     </main>
 
@@ -475,6 +531,6 @@
     </script>
     <script src="assets/ef-config.js?v=he-measure"></script>
     <script src="assets/he-measure.js?v=il9" defer></script>
-    <script src="assets/desk.js?v=he11" defer></script>
+    <script src="assets/desk.js?v=he12" defer></script>
   </body>
 </html>
