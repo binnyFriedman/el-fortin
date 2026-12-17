@@ -919,44 +919,6 @@
     }, EXIT_ARM_MS);
   }
 
-  /* After the scheduled meeting ends, the Hebrew page stops selling seats
-     and points people to Uriel directly. */
-  function initMeetingGate() {
-    var section = document.getElementById("guestbook");
-    if (!section) return;
-    var endsAt = section.getAttribute("data-meeting-ends");
-    if (!endsAt) return;
-    var endMs = Date.parse(endsAt);
-    if (!isFinite(endMs) || Date.now() < endMs) return;
-
-    section.classList.add("guestbook--past");
-    document.querySelectorAll("[data-meeting-live]").forEach(function (el) {
-      el.hidden = true;
-    });
-    document.querySelectorAll("[data-meeting-past]").forEach(function (el) {
-      el.hidden = false;
-    });
-    var title = document.querySelector("[data-meeting-live-title]");
-    if (title) {
-      var pastTitle = title.getAttribute("data-meeting-past-title");
-      if (pastTitle) title.textContent = pastTitle;
-    }
-    document.querySelectorAll("[data-meeting-cta]").forEach(function (el) {
-      var past = el.getAttribute("data-meeting-past");
-      if (!past) return;
-      var mark = el.querySelector("svg");
-      var replaced = false;
-      Array.prototype.slice.call(el.childNodes).forEach(function (node) {
-        if (replaced || node.nodeType !== 3 || !node.textContent.trim()) return;
-        node.textContent = "\n          " + past + "\n          ";
-        replaced = true;
-      });
-      if (!replaced) {
-        el.insertBefore(document.createTextNode(past + " "), mark || null);
-      }
-    });
-  }
-
   initMasthead();
   initForm();
   initHesitation();
@@ -965,5 +927,4 @@
   initExternalLinks();
   initAlbum("listing-photos", "data-listing-open", "data-listing-close");
   initAlbum("puzol-story", "data-puzol-open", "data-puzol-close");
-  initMeetingGate();
 })();

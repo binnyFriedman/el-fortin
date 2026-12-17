@@ -510,24 +510,6 @@ h3,
   line-height: 1.45;
   color: var(--brass-light);
 }
-.guestbook__handoff {
-  display: grid;
-  gap: 14px;
-  align-content: start;
-  padding: clamp(20px, 3vw, 32px);
-  background: rgba(28, 19, 14, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(176, 141, 87, 0.5);
-}
-.guestbook__handoff .plate {
-  width: 100%;
-}
-.guestbook__handoff-link {
-  font-family: var(--plates);
-  font-size: 1rem;
-  color: var(--brass-light);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
 .guestbook__teasers {
   margin: clamp(24px, 3.5vh, 36px) 0 0;
   padding: 0;
