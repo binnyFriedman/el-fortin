@@ -5,7 +5,7 @@
 export const MEETING = {
   startsAt: "2026-12-28T19:30:00+02:00",
   whenHe: "יום שני, 28 בדצמבר 2026, 19:30 (שעון ישראל)",
-  fromName: "אוריאל נבל",
+  fromName: "אוריאל נַבֶּל",
   fromEmail: "uriel.nabel@elfortincapital.com",
   replyTo: "uriel.nabel@elfortincapital.com",
 };
@@ -70,7 +70,7 @@ function letter(name, link, { subject, intro }) {
     "",
     "ללא עלות. מפגש קבוצתי. בלי התחייבות.",
     "",
-    "אוריאל נבל",
+    "אוריאל נַבֶּל",
     "אל פורטין",
   ].join("\n");
 
@@ -80,7 +80,7 @@ function letter(name, link, { subject, intro }) {
     `<p>${escapeHtml(intro)}</p>`,
     `<p>${escapeHtml(MEETING.whenHe)}<br><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p>`,
     `<p>ללא עלות. מפגש קבוצתי. בלי התחייבות.</p>`,
-    `<p>אוריאל נבל<br>אל פורטין</p>`,
+    `<p>אוריאל נַבֶּל<br>אל פורטין</p>`,
     `</div>`,
   ].join("");
 
